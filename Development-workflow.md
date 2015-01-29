@@ -1,0 +1,1 @@
+The workflow is orientated on "gitflow" (cf. also <http://nvie.com/posts/a-successful-git-branching-model/>)
