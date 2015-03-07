@@ -48,4 +48,4 @@ you a hint, the necessary commands will be around
 
 ***
 
-Please also have a look at the manual (<http://cometvisu.org/wiki/CometVisu>).
+Please also have a look at the manual (<http://www.cometvisu.org/wiki/CometVisu>).
