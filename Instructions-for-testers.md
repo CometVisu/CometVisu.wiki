@@ -3,7 +3,7 @@ Please confer [[development workflow|Development workflow]] about the mode of in
 
 # For testers:  
 ## Deutsch:
-Instruktionen für die Installation auf dem WireGate (andere Plattformen laufen ähnlich, werden aber nicht explizit erwähnt): <http://cometvisu.org/wiki/CometVisu/HowTo:_Entwicklerversion_auf_dem_WireGate>
+Instruktionen für die Installation auf dem WireGate (andere Plattformen laufen ähnlich, werden aber nicht explizit erwähnt): <http://www.cometvisu.org/wiki/CometVisu/HowTo:_Entwicklerversion_auf_dem_WireGate>
 
 ## English:
 ### Installation:
@@ -32,7 +32,11 @@ Congratulations! Your CometVisu installation is now available under the address:
 After the successful installation you want to keep up with the development, of course.
 To understand a bit of the background, you should read the [[development workflow|Development workflow]].
 
-To get the latest updates from the main repository ...ToDo...
+To get the latest updates from the main repository just call  
+`git fetch`  
+To switch to a different development branch you can use  
+`git checkout <branchname>`  
+(don't forget to replace `<branchname>` by the desired branch name)
 
 To update local changes from you to the main repository please check them into your fork and then
 create a pull request for the development branch of the main repository (CometVisu/CometVisu).  
