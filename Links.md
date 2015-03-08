@@ -2,7 +2,7 @@ To get more information about the CometVisu you can follow these links:
 * http://www.cometvisu.org/ - the homepage
 * http://knx-user-forum.de/cometvisu/ - the development forum
 * https://github.com/knxd/knxd - the knxd (used to be the eibd)
-* https://github.com/openhab/openhab/wiki/Comet-Visu
+* https://github.com/openhab/openhab/wiki/CometVisu - instructions for the CometVisu on OpenHAB
 * https://sourceforge.net/projects/openautomation/ - the old home on SourceForge
 * https://github.com/OpenAutomationProject - the new home of the OpenAutomation project
 
