@@ -1,0 +1,18 @@
+When writing a programm somtimes comes a point where it has to be decided which of the possible solutions is best. To make the CometVisu always behave the same, important design decisions will be listed on this page.
+
+== [[CometVisu/CodingStyle|Coding Style]] ==
+The [[CometVisu/CodingStyle|Coding Style]] has it's own page
+
+== Widget behaviour ==
+Widgets are only allowed to send values when the user has interacted with them.
+
+It is not allowed for a widget that can't display a value to send the value it's displaying now.
+
+=== Example: ===
+There's a slider that has three positions: 0, 1 and 2:
+<pre>
+<slide min="0" max="2" step="1">
+  <addres ...>
+</slide>
+</pre>
+If there's now a bus telegram (e.g. from a logic engine) that sends on that address the value 0.67, the slider should show the closest value (i.e. 1) and must not send a telegram on the bus (e.g. one that would say that it's now having the value of 1 instead)
