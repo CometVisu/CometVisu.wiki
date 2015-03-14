@@ -1,4 +1,4 @@
-Im folgenden steht die deutsche Version des [[CometVisu/Protocol|CometVisu Protokolls]]. Bei Unstimmigkeiten ist die englische Version bindend.
+Im folgenden steht die deutsche Version des [[Protocol|CometVisu Protokolls]]. Bei Unstimmigkeiten ist die englische Version bindend.
 
 == Grundlage ==
 Die Kommunikation erfolgt über eine HTTP-Verbindung, die durch TLS gesichert sein sollte (auch bekannt als HTTPS).
