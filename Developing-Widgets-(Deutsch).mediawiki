@@ -6,7 +6,7 @@ Widgets werden in der Programmiersprache Javascript erstellt. Jedes Widget erhä
 
 Als Beispiel eines solchen Widgets schauen wir uns hier mal das video Widget an. Es basiert auf dem HTML5 Standard und sieht folgendermassen aus:
 
-<syntaxhighlight lang="javascript">
+<pre lang="javascript">
 /* video.js (c) 2012 by Christian Mayer [CometVisu at ChristianMayer dot de]
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -44,8 +44,7 @@ basicdesign.addCreator('video', {
     return ret_val;
   }
 });
-
-</syntaxhighlight>
+</pre>
 
 In der ersten Codezeile wird der Name des Widgets vergeben. Dabei ist darauf zu achten, dass der Name nicht schon vergebn ist. Es empfielt sich der Übersichtshalber den Namen identisch zum Dateinamen der .js Datei zu vergeben. Da der Name der .js Datei in diesem Beispiel video.js lautet, wurde auch der interne Widgetname '''video''' genannt.
 
@@ -63,9 +62,9 @@ Im oberen Teil dieser Datei befindet sich folgende Zeile:
 <pre><!-- Load the widgets: start --></pre>
 Darunter werden alle in der Visualisierung verfügbaren Widgets eingetragen. Unterhalb diesem Eintrag muss nun auch ein Eintrag für das neue Widget angelegt werden. Der Eintrag für unser Beispiel Widget sieht wie folgt aus:
 
-<syntaxhighlight lang="html5">
+<pre lang="html5">
 <script src="structure/pure/video.js" type="text/javascript"></script>
-</syntaxhighlight>
+</pre>
 
 Dabei muss natürlich der Dateiname entsprechend dem Namen der .js Datei angegeben werden. Der Rest kann 1:1 übernommen werden.
 
@@ -74,7 +73,7 @@ Dabei muss natürlich der Dateiname entsprechend dem Namen der .js Datei angegeb
 Damit nun das neue Widget auch im Editor ausgewählt und bearbeitet werden kann, muss die '''visu_config.xsd''' ergänzt werden.
 
 Etwa in der Mitte der Date befindet sich folgender Eintrag:
-<syntaxhighlight lang="xml">
+<pre lang="xml">
 <!-- if you add a new widget, you need to list it here -->
 
   <xsd:group name="Widgets">
@@ -102,14 +101,14 @@ Etwa in der Mitte der Date befindet sich folgender Eintrag:
       <xsd:element name="wgplugin_info" type="wgplugin_info"/>
     </xsd:choice>
   </xsd:group>
-</syntaxhighlight>
+</pre>
 
 Hier muss für jedes Widget einen Eintrag angelegt werden. Der Name wurde in der .js Datei des Widgets definiert und muss hier nun eingetragen werden.
 
 Der Eintrag für unser Beispiel sieht folgendermassen aus:
-<syntaxhighlight lang="xml">
+<pre lang="xml">
 <xsd:element name="video" type="video" />
-</syntaxhighlight>
+</pre>
 
 Dabei wird für name und für type gleichermassen den Namen des Widgets eingetragen.
 
@@ -121,7 +120,7 @@ Der Eintrag für die Definitionen der Parameter wird unterhalb folgender Zeile e
 
 Der Eintrag für das in diesem Beispiel verwendeten Widget sieht folgendermassen aus:
 
-<syntaxhighlight lang="xml">
+<pre lang="xml">
   <xsd:complexType name="video">
     <xsd:choice maxOccurs="unbounded" minOccurs="0">
       <xsd:element name="layout" type="layout" minOccurs="0" maxOccurs="1" />
@@ -133,7 +132,7 @@ Der Eintrag für das in diesem Beispiel verwendeten Widget sieht folgendermassen
     <xsd:attribute name="autoplay" type="xsd:string" />
     <xsd:attribute ref="flavour" use="optional" />
   </xsd:complexType>
-</syntaxhighlight>
+</pre>
 
 In der ersten Zeile muss wieder der Name aus der .js Datei eingetragen werden.
 
