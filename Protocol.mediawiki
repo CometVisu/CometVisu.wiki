@@ -1,6 +1,6 @@
 This page describes the protocol between the CometVisu Client and the backend. It is of interest for the developers that are porting the backend to a new system.
 
-The german version can be found at [[CometVisu/Protokoll (Deutsch)]]. This version here will be translated to English.
+The german version can be found at [[Protokoll]]. This version here will be translated to English.
 
 == Basics ==
 The communication is using a HTTP connection, that should be protected by TLS (also known as HTTPS).
