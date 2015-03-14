@@ -1,7 +1,7 @@
 When writing a programm somtimes comes a point where it has to be decided which of the possible solutions is best. To make the CometVisu always behave the same, important design decisions will be listed on this page.
 
-== [[CometVisu/CodingStyle|Coding Style]] ==
-The [[CometVisu/CodingStyle|Coding Style]] has it's own page
+== [[Coding Style]] ==
+The [[Coding Style]] has it's own page
 
 == Widget behaviour ==
 Widgets are only allowed to send values when the user has interacted with them.
