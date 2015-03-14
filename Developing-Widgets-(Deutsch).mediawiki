@@ -1,0 +1,140 @@
+Um ein neues Widget für die CometVisu zu erstellen und dieses auch in den Editor einzupflegen sind folgende Schritte nötig:
+
+==Erstellen eines neuen Widgets==
+
+Widgets werden in der Programmiersprache Javascript erstellt. Jedes Widget erhält eine eigene .js Datei im Verzeichniss '''/structure/pure/'''. 
+
+Als Beispiel eines solchen Widgets schauen wir uns hier mal das video Widget an. Es basiert auf dem HTML5 Standard und sieht folgendermassen aus:
+
+<syntaxhighlight lang="javascript">
+/* video.js (c) 2012 by Christian Mayer [CometVisu at ChristianMayer dot de]
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the Free
+ * Software Foundation; either version 3 of the License, or (at your option)
+ * any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
+ */
+
+basicdesign.addCreator('video', {
+  create: function( element, path, flavour, type ) {
+    var $e = $(element);
+    var layout = $e.children('layout')[0];
+    var style = layout ? 'style="' + extractLayout( layout, type ) + '"' : '';
+    var ret_val = $('<div class="widget clearfix video" ' + style + '/>');
+    ret_val.setWidgetLayout($e);
+    if( $e.attr('flavour') ) flavour = $e.attr('flavour');// sub design choice
+    if( flavour ) ret_val.addClass( 'flavour_' + flavour );
+    ret_val.append( extractLabel( $e.find('label')[0] ) );
+    var autoplay = ($e.attr('autoplay') && $e.attr('autoplay')=='true') ? ' autoplay="autoplay"' : '';
+    var style = '';
+    if( $e.attr('width' ) ) style += 'width:'  + $e.attr('width' ) + ';';
+    if( $e.attr('height') ) style += 'height:' + $e.attr('height') + ';';
+    if( style != '' ) style = 'style="' + style + '"';
+    var actor = '<div class="actor"><video src="' +$e.attr('src') + '" ' + style + autoplay + '  controls="controls" /></div>';
+    ret_val.append( $(actor).data( {} ) );
+    return ret_val;
+  }
+});
+
+</syntaxhighlight>
+
+In der ersten Codezeile wird der Name des Widgets vergeben. Dabei ist darauf zu achten, dass der Name nicht schon vergebn ist. Es empfielt sich der Übersichtshalber den Namen identisch zum Dateinamen der .js Datei zu vergeben. Da der Name der .js Datei in diesem Beispiel video.js lautet, wurde auch der interne Widgetname '''video''' genannt.
+
+{{Infobox_Info
+|Info_text = Hier braucht es noch ein paar Infos, wie auf die Infos aus der visu_config.xml zugegriffen wird.
+}}
+
+
+==Das neue Widget in die Visualisierung einbinden==
+
+Im Hauptverzeichniss der Visualisierung befindet sich die Datei '''index.html'''.
+
+Im oberen Teil dieser Datei befindet sich folgende Zeile:
+
+<pre><!-- Load the widgets: start --></pre>
+Darunter werden alle in der Visualisierung verfügbaren Widgets eingetragen. Unterhalb diesem Eintrag muss nun auch ein Eintrag für das neue Widget angelegt werden. Der Eintrag für unser Beispiel Widget sieht wie folgt aus:
+
+<syntaxhighlight lang="html5">
+<script src="structure/pure/video.js" type="text/javascript"></script>
+</syntaxhighlight>
+
+Dabei muss natürlich der Dateiname entsprechend dem Namen der .js Datei angegeben werden. Der Rest kann 1:1 übernommen werden.
+
+==Das neue Widget in den Editor einpflegen==
+
+Damit nun das neue Widget auch im Editor ausgewählt und bearbeitet werden kann, muss die '''visu_config.xsd''' ergänzt werden.
+
+Etwa in der Mitte der Date befindet sich folgender Eintrag:
+<syntaxhighlight lang="xml">
+<!-- if you add a new widget, you need to list it here -->
+
+  <xsd:group name="Widgets">
+    <xsd:choice>
+      <!-- visual effects -->
+      <xsd:element name="line" type="line" />
+      <xsd:element name="break" type="break" />
+      <!-- list all possbile widgets here -->
+      <xsd:element name="text" type="text" />
+      <xsd:element name="switch" type="switch" />
+      <xsd:element name="toggle" type="switch" />
+      <xsd:element name="trigger" type="trigger" />
+      <xsd:element name="urltrigger" type="urltrigger" />
+      <xsd:element name="multitrigger" type="multitrigger" />
+      <xsd:element name="infotrigger" type="infotrigger" />
+      <xsd:element name="designtoggle" type="designtoggle" />
+      <xsd:element name="slide" type="slide" />
+      <xsd:element name="info" type="info" />
+      <xsd:element name="shade" type="info" />
+      <xsd:element name="image" type="image" />
+      <xsd:element name="imagetrigger" type="imagetrigger" />
+      <xsd:element name="web" type="web" />
+      <xsd:element name="rgb" type="rgb" />
+      <xsd:element name="pagejump" type="pagejump" />
+      <xsd:element name="wgplugin_info" type="wgplugin_info"/>
+    </xsd:choice>
+  </xsd:group>
+</syntaxhighlight>
+
+Hier muss für jedes Widget einen Eintrag angelegt werden. Der Name wurde in der .js Datei des Widgets definiert und muss hier nun eingetragen werden.
+
+Der Eintrag für unser Beispiel sieht folgendermassen aus:
+<syntaxhighlight lang="xml">
+<xsd:element name="video" type="video" />
+</syntaxhighlight>
+
+Dabei wird für name und für type gleichermassen den Namen des Widgets eingetragen.
+
+Etwas weiter unten beginnt der Definitionsteil für die Parameter die für das Widget zur Verfügung stehen.
+
+Der Eintrag für die Definitionen der Parameter wird unterhalb folgender Zeile erstellt:
+
+<pre><!-- more fun part - all widgets - if you add a new widget, you need to define it here --></pre>
+
+Der Eintrag für das in diesem Beispiel verwendeten Widget sieht folgendermassen aus:
+
+<syntaxhighlight lang="xml">
+  <xsd:complexType name="video">
+    <xsd:choice maxOccurs="unbounded" minOccurs="0">
+      <xsd:element name="layout" type="layout" minOccurs="0" maxOccurs="1" />
+      <xsd:element name="label" type="label" maxOccurs="1" />
+    </xsd:choice>
+    <xsd:attribute name="src" type="uri" use="required" />
+    <xsd:attribute name="width" type="dimension" />
+    <xsd:attribute name="height" type="dimension" />
+    <xsd:attribute name="autoplay" type="xsd:string" />
+    <xsd:attribute ref="flavour" use="optional" />
+  </xsd:complexType>
+</syntaxhighlight>
+
+In der ersten Zeile muss wieder der Name aus der .js Datei eingetragen werden.
+
+Die übrigen Zeilen richten sich danach, welche Parameter das Widget unterstützt.
