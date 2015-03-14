@@ -1,0 +1,16 @@
+To have a consistent source layout for the Comet Visu these following simple rules exist:
+* A tab character has a width of 8
+* The code must not contain any tabs
+* The shift width is 2
+* The coder should try to not exceed 80 chars per line
+* All files must be UTF8 but should avoid non ASCII chars
+* Newline should be LF (\n, 0x0A)
+* File names: only use the chars: 
+** a-z
+** 0-9
+** _ and -
+** a point only to distinguish versions
+** no CamelCase, filenames should only be lowercase
+** as seen above, just to clarify: no space, no umlaut
+* dates have to be in ISO notation: YYYY-MM-DD (christmas would be e.g. on 2011-12-24)
+* Stay consistent
