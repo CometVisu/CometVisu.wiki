@@ -5,6 +5,7 @@ To get more information about the CometVisu you can follow these links:
 * https://github.com/openhab/openhab/wiki/CometVisu - instructions for the CometVisu on OpenHAB
 * https://sourceforge.net/projects/openautomation/ - the old home on SourceForge
 * https://github.com/OpenAutomationProject - the new home of the OpenAutomation project
+* http://www.openautomationproject.org/ - the home of the OpenAutomation Project that incubated the CometVisu
 
 Social media:
 * https://www.facebook.com/CometVisu
