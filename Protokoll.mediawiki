@@ -1,0 +1,142 @@
+Im folgenden steht die deutsche Version des [[CometVisu/Protocol|CometVisu Protokolls]]. Bei Unstimmigkeiten ist die englische Version bindend.
+
+== Grundlage ==
+Die Kommunikation erfolgt über eine HTTP-Verbindung, die durch TLS gesichert sein sollte (auch bekannt als HTTPS).
+
+Unterschieden wird ein Backend und der Client. Das Backend sorgt für die (dynamischen) Daten und läuft typischerweise auf einem Web-Server. Dabei ist es typischerweise in Skriptsprachen wie PHP oder Perl geschrieben. Eine Ressourcen-effiziente Implementierung in C, die ohne Web-Server auskommt, ist jedoch auch denkbar.
+Der Client sind im Web-Browser anzeigte Web-Seiten, die per JavaScript (dem tatsächlichen Client) aktualisiert werden. Dabei werden Techniken wie AJAX und COMET verwendet. Antworten des Backends erfolgen JSON kompatibel.
+Weitere Begriffe im Zusammenhang dieses Protokolls:
+
+* Web-Browser
+* Web-Server oder HTTP-Server
+* Applikation - die dynamischen Web-Seiten und deren Infrastruktur, die der Web-Server bereitstellt und die den Client (d.h. das JavaScript) lädt.
+
+Bei einem Login bekommt der Client eine Session-ID, über die sämtliche Zustände eindeutig identifizierbar sind. Das ist jedoch optional in dem Sinne, dass das Backend den Betrieb ohne Session-ID ("anonym") und sogar ohne jegliche Zustandsinformation erlaubt (eine Identifizierung des Clients und Users - und damit jegliche Sicherheit - ist dann nicht mehr gegeben). Außerdem ist es erlaubt, dass aus Sicherheitsgründen nur eine eingeloggte Verbindung und kein anonymer Zugriff akzeptiert wird.
+
+== Login ==
+Durch Aufruf der Seite
+<pre>
+GET /l?u=USER&p=PASSWORD&d=DEVICE
+</pre>
+wird die Session gestartet. Dabei gilt:
+
+:    USER = Benutzer-ID, normaler String in Backend spezifischer Form. (Optional)
+:    PASSWORD = Passwort, normaler String in Backend spezifischer Form. (Optional)
+:    DEVICE = Device-ID, eine eindeutige Kennung für den Verwendeten Client (z.B. "Visu-Wohnzimmer"), normaler String in Backend spezifischer Form. (Optional)
+
+Antwort des Backends:
+<pre>
+{
+  "v":"MAJOR.MINOR.OTHER",
+  "s":"SESSION"
+}
+</pre>
+:    MAJOR.MINOR.OTHER = normaler String der die Protokoll-Version übergibt. MAJOR und MINOR sind Integer-Werte, OTHER ein beliebiger String (inkl. weiteren Punkten). (Pflicht)
+:    SESSION = die Session-ID, normaler String in Backend spezifischer Form. (Pflicht)
+
+Die Protokoll-Version einer Major-Version ist abwärtskompatibel, d.h. innerhalb einer Major-Version dürfen nur optionale Features hinzugefügt/verändert werden.
+
+Auch wenn ein anonymer Zugang genutzt werden soll (d.h. auf die Session-ID verzichtet wird, oder im Backend nicht implementiert wurde), muss vor Nutzung ein Login stattfinden. Die Parameter "u" und "p" werden dann weg gelassen. Als SESSION wird dann "0" zurückgegeben. Bei der nachfolgenden Kommunikation ist es immer zulässig eine Session-ID vom Wert "0" zu übergeben, diese ist dann vom Backend so zu behandeln, als ob keine Session übergeben wurde.
+
+Wenn das Feature der Device-ID nicht genutzt wird (oder nicht implementiert ist), wird der Parameter "d" nicht mit übergeben. Sollte er dennoch übergeben werden, so muss das Backend diesen Parameter ignorieren.
+
+== Filter ==
+Um das Volumen der zu übertragenden Daten gering zu halten, gibt es das optionale Konzept der Filter. Hier teilt der Client dem Backend mit, welche Adressen zusammen interessant sind und zu einer Filter-ID zusammengefasst werden sollen.
+Der Aufruf erfolgt durch
+<pre>
+GET /f?f=FILTER&a=ADDRESS1&a=ADDRESS2&a=...&h=ADDRESSHASH1&h=...&s=SESSION
+</pre>
+die Antwort ist
+<pre>
+{
+  "f":"FILTER"
+}
+</pre>
+dabei gilt:
+
+:    FILTER = Filter-ID, normaler String in Backend spezifischer Form (Optional, s.u.)
+:    ADDRESS* = Adresse, bei KNX z.B. "1/2/3" (Optional)
+:    ADDRESSHASH* = Hashwert einer Adresse, normaler String in Backend spezifischer Form (Optional)
+:    SESSION = Session-ID (Optional, s.o.) 
+
+Übergibt der Client keinen Parameter "f", wo wird eine neue Filter-ID erzeugt.
+Übergibt der Client einen Parameter "f", aber keine Adressen, so löscht das Backend diesen Filter aus seiner internen Liste.
+Übergibt der Client einen Parameter "f", und außerdem Adressen, so aktualisiert das Backend den entsprechenden Filter in der internen Liste.
+
+Wenn das Backend keine Filter unterstützt, oder aber einen Filter gelöscht hat (s.o.), so ist die Rückgabe-Filter-ID gleich "0". Ansonsten die neu erzeugte, oder gerade aktualisierte Filter-ID.
+Hinweis: es ist zulässig, wenn das Backend bei einer Filter-Änderung eine neue Filter-ID erzeugt, d.h. der Parameter "f" der Antwort ein anderer als der des Aufrufs ist.
+
+== Exkurs Adressen == 
+Adressen können in zwei Arten übertragen werden: normal und (optional) als Hash-Wert.
+Der Hash entspricht einer normalen Adresse, die im Backend in eine (proprietäre) performantere Repräsentation umgewandelt wurde. Somit gibt es Hash-Adressen nur dort, wo Applikation und Backend ineinander integriert sind.
+Die Adressen selbst bestehen aus:
+<pre>
+NAMESPACE:VALUE
+</pre>
+:    NAMESPACE = eine Backend spezifische Repräsentation der Datenquelle, wie z.B. "KNX", "iKO" oder "xPL". (Sollten wir hier Vorgaben machen?). Ein normaler String ohne das Zeichen ":". (Optional, s.u.)
+:    VALUE = Die Adresse selbst, in einem NAMESPACE-spezifischen Format. Bei KNX beispielsweise "1/2/3". Wildcards sind zulässig. (Pflicht)
+
+Wenn die Adresse nicht mit einem bekannten NAMESPACE, gefolgt von einem Doppelpunkt, beginnt, dann darf optional ein Standard-Namespace angenommen werden.
+
+== Lesen ("read") ==
+Durch Aufruf der Seite
+<pre>
+GET /r?s=SESSION&f=FILTER1&f=...&a=ADDRESS1&a=...&h=ADDRESSHASH1&h=...&t=TIMEOUT&i=INDEX
+</pre>
+werden Daten gelesen. Dabei gilt
+
+:    SESSION = Session-ID (Optional, s.o.)
+:    FILTER* = Filter-ID (Optional)
+:    ADDRESS* = Adresse (Optional)
+:    ADDRESSHASH* = Hash-Adresse (Optional)
+:    TIMEOUT = Time Out, ein Integer (Optional)
+:    INDEX = Index, ein Backend spezifischer String (Optional)
+
+Mindestens eines der Parameter "f", "a" oder "h" muss jedoch angegeben werden.
+Wird der Parameter "t" weg gelassen, dann hält das Backend die Verbindung so lange offen, bis den Filtern entsprechende Daten vorliegen (-> COMET). Ein Backendspezifisches Timeout kann die Verbindung auch vorher schließen. D.h. das Backend antwortet so lange nicht, bis entweder eine der Adressen einen (neuen) Wert bekommen haben oder das TimeOut eingetreten ist.
+Wenn der Parameter "t" übergeben wird, dann werden gecachte Daten zurückgegeben, die maximal TIMEOUT Sekunden alt sind. Ist TIMEOUT gleich "0" oder liegen keine Daten im Cache vor, so versucht das Backend die Daten zu lesen.
+Ist TIMEOUT negativ, dann werden die Daten nur aus dem Cache gelesen, ein Lesen des Backends am Bus findet nicht statt.
+
+Der Index dient dazu, sicherzustellen, dass keine Daten zwischen zwei Lese-Aufrufen verloren gehen (und zwar ohne, dass das Backend den Status für jeden Client einzeln nachhalten muss). Der Wert des Index wird mit dem vorherigem Lese-Befehl übertragen und 1:1 an den neuen wieder übergeben.
+Wird der Index weg gelassen, dann geht das Backend davon aus, dass der Client bereits auf aktuellem Stand ist.
+
+Die Antwort würde dann lauten:
+<pre>
+{
+  "d": {
+       "ADDRESS1": VALUE,
+       ...
+       },
+  "i": "INDEX"
+}
+</pre>
+Dabei ist VALUE ein Namespaces spezifisches JSON-Value, typischerweise Roh-Daten als String.
+Der HTTP-Header der Antwort trägt dabei als Status:
+
+:    200: Anfgrage erfolgreich
+:    401: Session-ID erforderlich - es wird eine leere Seite zurückgegeben
+:    403: Keine Berechtigung - es wird eine leere Seite zurückgegeben
+:    404: Eine der Adressen oder Filter-IDs ist unbekannt - es wird eine leere Seite zurückgegeben
+
+== Schreiben ("write") ==
+Durch Aufruf der Seite
+<pre>
+GET /w?s=SESSION&a=ADDRESS1&a=...&v=VALUE
+</pre>
+werden Daten geschrieben. Dabei gilt
+
+:    SESSION = Session-ID (Optional, s.o.)
+:    ADDRESS* = Adresse(n) (Pflicht)
+:    VALUE = Namespaces spezifisches JSON-Value, typischerweise Roh-Daten als String
+
+Der Wert wird dabei an alle Adressen quasi gleichzeitig geschrieben.
+
+Die Antwort ist eine leere Seite mit entsprechendem HTTP-Status:
+
+:    200: Schreiben erfolgreich
+:    401: Session-ID erforderlich - es wird kein Wert geschrieben
+:    403: Keine Berechtigung - es wird kein Wert geschrieben
+:    404: Eine der Adressen ist unbekannt - es wird kein Wert geschrieben
+
+== Sonstiges ==
+Die Parameter der Client-Anfragen ist oben beispielhaft. Backend-Implementierungen müssen mit allen Reihenfolgen klar kommen.
