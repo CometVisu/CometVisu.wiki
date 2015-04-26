@@ -46,6 +46,8 @@ you a hint, the necessary commands will be around
 `git commit`  
 `git push`
 
+# Important
+Please also check the instructions at [HowTo: Entwicklerversion auf dem WireGate](http://www.cometvisu.org/wiki/CometVisu/HowTo:_Entwicklerversion_auf_dem_WireGate)
 ***
 
 Please also have a look at the manual (<http://www.cometvisu.org/wiki/CometVisu>).
