@@ -110,10 +110,10 @@ Die Antwort würde dann lauten:
   "i": "INDEX"
 }
 </pre>
-Dabei ist VALUE ein Namespaces spezifisches JSON-Value, typischerweise Roh-Daten als String.
+Dabei ist VALUE ein Namespaces spezifisches JSON-Value, typischerweise Roh-Daten als String (Beispiel KNX: Hexadezimal-Wert als String, ohne Leerzeichen: DPT9.001 --> 22,07°C --> "0c6f").
 Der HTTP-Header der Antwort trägt dabei als Status:
 
-:    200: Anfgrage erfolgreich
+:    200: Anfrage erfolgreich
 :    401: Session-ID erforderlich - es wird eine leere Seite zurückgegeben
 :    403: Keine Berechtigung - es wird eine leere Seite zurückgegeben
 :    404: Eine der Adressen oder Filter-IDs ist unbekannt - es wird eine leere Seite zurückgegeben
