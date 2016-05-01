@@ -1,0 +1,1 @@
+These instructions are only relevant for the maintainers of the project as they describe the process of creating a release.
