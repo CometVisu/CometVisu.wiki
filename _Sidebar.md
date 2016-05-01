@@ -9,6 +9,7 @@ For developers:
 * Protocol
     * [[Protocol (English)|Protocol]]
     * [[Protokoll (German)|Protokoll]]
+* [[Make release]]
 
 General:
 * [[Home]]
