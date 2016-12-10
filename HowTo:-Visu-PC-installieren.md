@@ -3,6 +3,8 @@
 ##### Inhaltsverzeichnis  
 * [Vorbereitung](#Vorbereitung)
 * [Einrichtung](#Einrichtung)
+  * [SSH Key Exchange](#KeyExchange)
+  * [Autostart des Browsers](#Autostart)
   * [Wake on LAN aktivieren](#WOLaktivieren)
   * [Touch Screen kalibrieren](#TouchKalibrieren)
 * [Abschluss](#Abschluss)
@@ -55,6 +57,65 @@ Für ein älteres Linux wurden die Schritte bereits unter https://knx-user-forum
   der Web-Browser. Als Browser wird hier der _chromium_ genutzt, die Open Source Variante des bekannten
   Google Chrome Browsers:  
   `sudo apt-get install ethtool xorg chromium-browser`
+
+<a name="KeyExchange"/>
+## SSH Key Exchange
+
+<a name="Autostart"/>
+## Autostart des Browsers
+
+Um den Browser zu starten muss nach `/root/start_browser.sh` ein Start-Skript, dass alle notwendigen Befehle zum
+Start aufnimmt (die letzte Zeile ist durch die Web-Adresse der Visu zu ersetzen):
+
+    #!/bin/sh
+    /usr/bin/xhost +localhost
+    /usr/bin/sudo -H -u vu -- /usr/bin/chromium-browser \
+      -geometry=1024x768+0+0     \
+      --no-first-run             \
+      -disable-dev-tools         \
+      -disable-hang-monitor      \
+      -disable-java              \
+      -disable-logging           \
+      -disable-metrics           \
+      -disable-metrics-reporting \
+      -disable-plugins           \
+      -disable-popup-blocking    \
+      -disable-prompt-on-repost  \
+      -start-maximized           \
+      --disable-popup-blocking   \
+      --disable-infobars         \
+      --disable-session-crashed-bubble \
+      --kiosk                    \
+      http://192.168.0.30/cometvisu/
+
+Damit dieses Skript vom systemd als graphical.target (anstatt eines Display Managers) gestartet wird,
+wird nun die Datei `/etc/systemd/system/display-manager.service` mit diesem Inhalt erzeugt:
+
+    [Unit]
+    Description=Direct browser starter
+    # Change this if you want to start the browser in a different tty
+    Conflicts=getty@tty7.service
+    After=getty@tty7.service
+    
+    # Ordering
+    Conflicts=plymouth-quit-wait.service
+    After=systemd-user-sessions.service plymouth-start.service plymouth-quit-wait.service
+    OnFailure=plymouth-quit.service
+    
+    [Service]
+    ExecStart=/usr/bin/xinit /root/start_browser.sh
+    Restart=always
+    RestartSec=1s
+    EnvironmentFile=-/etc/default/locale
+
+Über
+
+    chmod 755  /etc/systemd/system/display-manager.service
+    systemctl enable display-manager.service
+
+wird dieser Service nun scharf geschalten.
+
+Mit einem `systemctl start display-manager.service` lässt sich nun testen, ob der Browser startet.
 
 <a name="WOLaktivieren"/>
 ## Wake on LAN aktivieren
