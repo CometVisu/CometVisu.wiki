@@ -27,9 +27,103 @@ Für ein älteres Linux wurden die Schritte bereits unter https://knx-user-forum
 * Per F4 den "Ein Minimalsystem installieren" wählen
 * Installieren nach Menü
 * Bei der zu installierenden Software / Paketen nur noch den OpenSSH Server zusätzlich auswählen
-* sudo apt-get install xorg chromium-browser
 
-### Touch Screen kalibrieren
+# Einrichtung
+
+* Nach der Installation steht nun ein nacktes Ubuntu mit reiner Kommandozeile zur Verfügung.
+  Dies muss nun noch eingerichtet werden:
+  * Für die Nutzung von _vim_ als Editor, muss dieses Paket noch installiert werden  
+      `sudo apt-get install vim`  
+    Es ist natürlich auch jeder andere Editor möglich und jeder hat hier andere Präferenzen,
+    im folgenden wird jedoch davon ausgegangen, dass _vim_ genutzt wird. Falls nicht, muss einfach
+    das entsprechende Kommando abgeändert werden.
+* Für die Installation des Wake-on-LAN wird _ethtool_ benötigt, für den Browser das X-Windows System und
+  der Web-Browser. Als Browser wird hier der _chromium_ genutzt, die Open Source Variante des bekannten
+  Google Chrome Browsers:  
+  `sudo apt-get install ethtool xorg chromium-browser`
+
+## Wake on LAN aktivieren
+### Netzwerk-Einstellungen
+Zuerst muss die Bezeichnung des Netzwerk-Interfaces in Erfahrung gebracht werden. Neben dem Nachschlagen in den System-Log-Dateien kann man sich auch mit `ifconfig` einen schnellen Überblick verschaffen. Beispielsweise:
+
+    # ifconfig 
+    enp0s10   Link encap:Ethernet  Hardware Adresse aa:bb:cc:dd:ee:ff  
+              inet Adresse:192.168.0.50  Bcast:192.168.0.255  Maske:255.255.255.0
+              UP BROADCAST RUNNING MULTICAST  MTU:1500  Metrik:1
+              RX-Pakete:178 Fehler:0 Verloren:0 Überläufe:0 Fenster:0
+              TX-Pakete:120 Fehler:0 Verloren:0 Überläufe:0 Träger:0
+              Kollisionen:0 Sendewarteschlangenlänge:1000 
+              RX-Bytes:18018 (18.0 KB)  TX-Bytes:16829 (16.8 KB)
+    
+    lo        Link encap:Lokale Schleife  
+              inet Adresse:127.0.0.1  Maske:255.0.0.0
+              inet6-Adresse: ::1/128 Gültigkeitsbereich:Maschine
+              UP LOOPBACK RUNNING  MTU:65536  Metrik:1
+              RX-Pakete:160 Fehler:0 Verloren:0 Überläufe:0 Fenster:0
+              TX-Pakete:160 Fehler:0 Verloren:0 Überläufe:0 Träger:0
+              Kollisionen:0 Sendewarteschlangenlänge:1 
+              RX-Bytes:11840 (11.8 KB)  TX-Bytes:11840 (11.8 KB)
+
+Bei diesem System latet nun die Bezeichnung des Interface `enp0s10` und die MAC-Addresse für dieses Interface ist `aa:bb:cc:dd:ee:ff`.
+
+Über den Befehl `ethtool enp0s10` (das `enp0s10` ist durch den eigenen Interface-Namen zu ersetzen) lässt sich
+feststellen, ob das Netzwerkinterface grundsätzlich Wake on LAN fähig ist:
+
+    # ethtool enp0s10
+    Settings for enp0s10:
+            Supported ports: [ MII ]
+            Supported link modes:   10baseT/Half 10baseT/Full 
+                                    100baseT/Half 100baseT/Full 
+                                    1000baseT/Full 
+            Supported pause frame use: No
+            Supports auto-negotiation: Yes
+            Advertised link modes:  10baseT/Half 10baseT/Full 
+                                    100baseT/Half 100baseT/Full 
+                                    1000baseT/Full 
+            Advertised pause frame use: No
+            Advertised auto-negotiation: Yes
+            Speed: 1000Mb/s
+            Duplex: Full
+            Port: MII
+            PHYAD: 1
+            Transceiver: external
+            Auto-negotiation: on
+            Supports Wake-on: g
+            Wake-on: d
+            Link detected: yes
+
+Hier bedeutet das `Supports Wake-on: g` die Fähigkeit per MagicPacket aufgeweckt zu werden und das `Wake-on: d`, dass dies aktuell nicht aktiviert ist.
+
+### systemd einrichten
+Um dies nun bei jedem System-Start zu aktivieren, wird die Datei `/etc/systemd/system/wol.service` neu angelegt und mit diesem Inhalt befüllt (das `enp0s10` wird durch den Interface-Namen ersetzt):
+
+    [Unit]
+    Description=Wake-on-LAN
+    Requires=network.target
+    After=network.target
+    
+    [Service]
+    ExecStart=/sbin/ethtool -s enp0s10 wol g
+    Type=oneshot
+    
+    [Install]
+    WantedBy=multi-user.target
+
+Anschließend muss die Berechtigung dieser Datei richtig gesetzt werden und der _systemd_ aktiviert werden:
+
+    chmod 755 /etc/systemd/system/wol.service
+    systemctl enable wol.service
+    systemctl start wol.service
+
+### Halt
+Damit bei herunter gefahrenem System die Netzwerk-Karte noch mit Strom versorgt wird um das MagicPacket
+zu empfangen, muss die Datei `/etc/default/halt` um die Zeile 
+
+    NETDOWN=no
+
+erweitert werden.
+
+## Touch Screen kalibrieren
 Um den Touch-Screen zu kalibrieren, muss in `/etc/X11/xorg.conf.d` eine Konfigurationsdatei angelegt werden. Das Verzeichnis muss dazu zuerst erzeugt werden und der Dateiname muss sich an die Konventionen halten. Für ein HomeCockpit Minor aus 2010, bei dem auch die X- und Y-Achsen getauscht werden müssen, gilt:
 
 `mkdir /etc/X11/xorg.conf.d`  
