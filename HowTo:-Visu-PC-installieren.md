@@ -1,5 +1,14 @@
 # Work in progress!!!
 
+##### Inhaltsverzeichnis  
+* [Vorbereitung](#Vorbereitung)
+* [Einrichtung](#Einrichtung)
+  * [Wake on LAN aktivieren](#WOLaktivieren)
+  * [Touch Screen kalibrieren](#TouchKalibrieren)
+
+***
+
+
 Die [CometVisu](http://www.cometvisu.org/) ist eine elegante Lösung um eine Visualisierung für 
 das Smart Home zu realisieren. Jedoch stellt die CometVisu nur die Server-Seite zur Verfügung,
 auf dem Client reicht schließlich jeder moderne Web-Browser für die Darstellung aus. Somit
@@ -18,6 +27,7 @@ hinaus gehen:
 * Schlafen legen (Suspend to RAM) und Herunterfahren (Shutdown) über das Netzwerk
 * Sicherheitsupdates im Rahmen von einer Mainstream Versorgung eines großen Betriebssystems
 
+<a name="Vorbereitung"/>
 # Vorbereitung
 
 Für ein älteres Linux wurden die Schritte bereits unter https://knx-user-forum.de/forum/%C3%B6ffentlicher-bereich/knx-eib-forum/9702-howto-visu-pc-aufsetzen beschrieben. Hier nun für das aktuelle Ubuntu 16.04 LTS:
@@ -28,6 +38,7 @@ Für ein älteres Linux wurden die Schritte bereits unter https://knx-user-forum
 * Installieren nach Menü
 * Bei der zu installierenden Software / Paketen nur noch den OpenSSH Server zusätzlich auswählen
 
+<a name="Einrichtung"/>
 # Einrichtung
 
 * Nach der Installation steht nun ein nacktes Ubuntu mit reiner Kommandozeile zur Verfügung.
@@ -42,6 +53,7 @@ Für ein älteres Linux wurden die Schritte bereits unter https://knx-user-forum
   Google Chrome Browsers:  
   `sudo apt-get install ethtool xorg chromium-browser`
 
+<a name="WOLaktivieren"/>
 ## Wake on LAN aktivieren
 ### Netzwerk-Einstellungen
 Zuerst muss die Bezeichnung des Netzwerk-Interfaces in Erfahrung gebracht werden. Neben dem Nachschlagen in den System-Log-Dateien kann man sich auch mit `ifconfig` einen schnellen Überblick verschaffen. Beispielsweise:
@@ -123,6 +135,7 @@ zu empfangen, muss die Datei `/etc/default/halt` um die Zeile
 
 erweitert werden.
 
+<a name="TouchKalibrieren"/>
 ## Touch Screen kalibrieren
 Um den Touch-Screen zu kalibrieren, muss in `/etc/X11/xorg.conf.d` eine Konfigurationsdatei angelegt werden. Das Verzeichnis muss dazu zuerst erzeugt werden und der Dateiname muss sich an die Konventionen halten. Für ein HomeCockpit Minor aus 2010, bei dem auch die X- und Y-Achsen getauscht werden müssen, gilt:
 
