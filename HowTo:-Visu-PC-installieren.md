@@ -5,9 +5,12 @@
 * [Einrichtung](#Einrichtung)
   * [Wake on LAN aktivieren](#WOLaktivieren)
   * [Touch Screen kalibrieren](#TouchKalibrieren)
+* [Abschluss](#Abschluss)
+  * [Wake on LAN](#WOL)
+  * [Schlafen legen](#Schlafen)
+  * [Herunterfahren](#Herunterfahren)
 
 ***
-
 
 Die [CometVisu](http://www.cometvisu.org/) ist eine elegante Lösung um eine Visualisierung für 
 das Smart Home zu realisieren. Jedoch stellt die CometVisu nur die Server-Seite zur Verfügung,
@@ -151,4 +154,27 @@ Um den Touch-Screen zu kalibrieren, muss in `/etc/X11/xorg.conf.d` eine Konfigur
             Option "Calibration" "144 3971 94 3965"
     EndSection
 
-f
+<a name="Abschluss"/>
+# Abschluss
+
+Der Visu-PC ist nach den obigen Schritten fertig eingerichtet und kann im täglichen Betrieb genutzt werden.
+Um die erweiterten Features des Power Managements nutzen zu können, müssen auf der Logik Engine entsprechende
+Aktionen laufen. Diese werden normalerweise mit Events im Heimautomatisierungssystem verknüpft, so kann der
+Visu-PC schlafen gelegt werden, wenn der Präsenzmelder keine Person im Raum erkennt und herunter gefahren
+werden, wenn niemand zu Hause ist.  
+Das Verknüpfen mit den Events führt für dieses HowTo zu weit, es ist abhängig von der verwendeten Logik Engine.
+Aber die dort auszuführenden Befehle sind hier kurz zusammengefasst:
+
+<a name="WOL"/>
+## Wake on LAN
+Um den Visu-PC aufzuwecken ist der Befehl 
+
+    wakeonlan aa:bb:cc:dd:ee:ff
+
+auszuführen. Das `aa:bb:cc:dd:ee:ff` ist durch die MAC-Addresse des Netzwerk-Interfaces zu ersetzen.
+
+<a name="Schlafen"/>
+## Schlafen legen
+
+<a name="Herunterfahren"/>
+## Herunterfahren
