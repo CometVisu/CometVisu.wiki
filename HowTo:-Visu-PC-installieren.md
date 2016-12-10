@@ -7,6 +7,7 @@
   * [Autostart des Browsers](#Autostart)
   * [Wake on LAN aktivieren](#WOLaktivieren)
   * [Touch Screen kalibrieren](#TouchKalibrieren)
+  * [Boot Splash (plymouth)](#BootSplash)
 * [Abschluss](#Abschluss)
   * [Wake on LAN](#WOL)
   * [Schlafen legen](#Schlafen)
@@ -68,6 +69,7 @@ Um den Browser zu starten muss nach `/root/start_browser.sh` ein Start-Skript, d
 Start aufnimmt (die letzte Zeile ist durch die Web-Adresse der Visu zu ersetzen):
 
     #!/bin/sh
+    /usr/bin/xset s off
     /usr/bin/xhost +localhost
     /usr/bin/sudo -H -u vu -- /usr/bin/chromium-browser \
       -geometry=1024x768+0+0     \
@@ -214,6 +216,9 @@ Um den Touch-Screen zu kalibrieren, muss in `/etc/X11/xorg.conf.d` eine Konfigur
             Option "SwapAxes" "on"
             Option "Calibration" "144 3971 94 3965"
     EndSection
+
+<a name="BootSplash"/>
+## Boot Splash (plymouth)
 
 <a name="Abschluss"/>
 # Abschluss
