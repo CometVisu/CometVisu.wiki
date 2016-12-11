@@ -55,6 +55,7 @@ Für ein älteres Linux wurden die Schritte bereits unter https://knx-user-forum
 * Auf einen USB Speicher kopieren und davon booten
 * Per Taste `F4` den Eintrag "Ein Minimalsystem installieren" wählen
 * Installieren nach Menü, dabei die gewünschten Einstellungen vornehmen (insb. die Netzwerk-Einstellungen)
+  Hierbei auch einen User mit dem Namen "vu" (für visu user) anlegen.
 * Bei der zu installierenden Software / Paketen nur noch zusätzlich "OpenSSH Server" auswählen
 
 <a name="Einrichtung"/>
