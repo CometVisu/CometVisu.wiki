@@ -167,7 +167,7 @@ wird nun die Datei `/etc/systemd/system/display-manager.service` mit diesem Inha
     OnFailure=plymouth-quit.service
     
     [Service]
-    ExecStart=/usr/bin/xinit /root/start_browser.sh -- -background none
+    ExecStart=/usr/bin/xinit /root/start_browser.sh -- -background none vt7
     Restart=always
     RestartSec=1s
     EnvironmentFile=-/etc/default/locale
