@@ -173,7 +173,7 @@ wird nun die Datei `/etc/systemd/system/display-manager.service` mit diesem Inha
 
 Über
 
-    chmod 755  /etc/systemd/system/display-manager.service
+    chmod 644  /etc/systemd/system/display-manager.service
     systemctl enable display-manager.service
 
 wird dieser Service nun scharf geschalten.
@@ -250,7 +250,7 @@ Um dies nun bei jedem System-Start zu aktivieren, wird die Datei `/etc/systemd/s
 
 Anschließend muss die Berechtigung dieser Datei richtig gesetzt werden und der _systemd_ aktiviert werden:
 
-    chmod 755 /etc/systemd/system/wol.service
+    chmod 644 /etc/systemd/system/wol.service
     systemctl enable wol.service
     systemctl start wol.service
 
