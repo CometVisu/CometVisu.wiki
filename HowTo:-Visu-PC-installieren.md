@@ -1,5 +1,3 @@
-# Work in progress!!!
-
 ##### Inhaltsverzeichnis  
 * [Vorbereitung](#Vorbereitung)
 * [Einrichtung](#Einrichtung)
@@ -7,6 +5,8 @@
   * [Autostart des Browsers](#Autostart)
   * [Wake on LAN aktivieren](#WOLaktivieren)
   * [Touch Screen kalibrieren](#TouchKalibrieren)
+* [Einrichtung (optional)](#EinrichtungOptional)
+  * [GRUB Menü beschleunigen](#GRUB)
   * [Boot Splash (plymouth)](#BootSplash)
 * [Abschluss](#Abschluss)
   * [Wake on LAN](#WOL)
@@ -166,7 +166,7 @@ wird nun die Datei `/etc/systemd/system/display-manager.service` mit diesem Inha
     OnFailure=plymouth-quit.service
     
     [Service]
-    ExecStart=/usr/bin/xinit /root/start_browser.sh
+    ExecStart=/usr/bin/xinit /root/start_browser.sh -- -background none
     Restart=always
     RestartSec=1s
     EnvironmentFile=-/etc/default/locale
@@ -295,8 +295,53 @@ Nun muss nur durch
 das Verzeichnis und die Config-Datei angelegt werden, in diese Config-Datei kommt die Ausgabe des 
 `xinput_calibrator` (also der Teil mit `Section ... EndSection`)
 
+<a name="EinrichtungOptional"/>
+# Einrichtung (optional)
+
+<a name="GRUB"/>
+## GRUB Menü beschleunigen]
+
+Bei jedem Boot-Vorgang wird als erstes das GRUB Menü angezeigt. Dies ist jedoch auf einem Visu PC ohne
+Tastatur nicht sonderlich nützlich, so dass man dieses Menü direkt überspringen kann und nicht erst auf
+den Time Out warten muss:
+
+* In der Datei `/etc/default/grub` den Wert `GRUB_TIMEOUT=0` setzen
+* Außerdem kann in der Datei `/etc/default/grub` die Zeilen 
+
+        GRUB_GFXMODE=1024x768
+        GRUB_GFXPAYLOAD_LINUX=keep
+
+  hinzugefügt werden um bereits durch GRUB die Bildschirmauflösung richtig zu setzen.  
+  (Je nach verwendetem Monitor muss natürlich das `1024x768` angepasst werden)
+* Anschließend `update-grub` ausführen
+
 <a name="BootSplash"/>
 ## Boot Splash (plymouth)
+
+Standardmäßig zeigt der Visu PC beim Booten und Herunterfahren die verschiedensten Status-Meldungen.
+Um das ganze Wohnungstauglicher zu bekommen kann man diese Meldungen hinter einer hübschen Anzeige
+verbergen - dies wird durch Plymouth erledigt.
+
+Für einen CometVisu Visu PC bietet es sich an, das CometVisu Plymouth Theme zu verwenden, dass auf
+https://github.com/CometVisu/Misc/tree/master/plymouth verfügbar ist.
+
+Zuerst muss der Boot-Vorgang durch GRUB auf einen Splash-Screen umgestellt werden. Hierzu ist in 
+der Datei `/etc/default/grub` der Eintrag `GRUB_CMDLINE_LINUX_DEFAULT` um die Werte `quiet splash`
+zu erweitern. D.h. bei einem nach diesem HowTo aufgesetzem System sollte dort die Zeile
+
+    GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+
+vorhanden sein. Im Anschluss wird über `update-grub` diese Konfiguration aktiviert.
+
+Als `root` User führt man nun folgende Befehle aus:
+
+    apt-get install plymouth-label
+    cd /usr/share/plymouth/themes/
+    wget -qO- https://github.com/CometVisu/Misc/releases/download/CometVisuPlymouth_16.04/cometvisu.tar.gz | tar -xvz cometvisu
+    update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/cometvisu/cometvisu.plymouth 100
+    update-initramfs -u -k all
+
+Ob die Installation funktioniert hat, lässt sich mit `update-alternatives --config default.plymouth` überprüfen.
 
 <a name="Abschluss"/>
 # Abschluss
