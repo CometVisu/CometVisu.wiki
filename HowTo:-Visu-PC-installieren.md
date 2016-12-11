@@ -70,7 +70,7 @@ Für ein älteres Linux wurden die Schritte bereits unter https://knx-user-forum
 * Für die Installation des Wake-on-LAN wird _ethtool_ benötigt, für den Browser das X-Windows System und
   der Web-Browser. Als Browser wird hier der _chromium_ genutzt, die Open Source Variante des bekannten
   Google Chrome Browsers:  
-  `sudo apt-get install ethtool xorg chromium-browser`
+  `sudo apt-get install ethtool xorg xinput-calibrator chromium-browser`
 
 <a name="KeyExchange"/>
 ## SSH Key Exchange
@@ -264,19 +264,36 @@ erweitert werden.
 
 <a name="TouchKalibrieren"/>
 ## Touch Screen kalibrieren
-Um den Touch-Screen zu kalibrieren, muss in `/etc/X11/xorg.conf.d` eine Konfigurationsdatei angelegt werden. Das Verzeichnis muss dazu zuerst erzeugt werden und der Dateiname muss sich an die Konventionen halten. Für ein HomeCockpit Minor aus 2010, bei dem auch die X- und Y-Achsen getauscht werden müssen, gilt:
+Um den Touch-Screen zu kalibrieren, muss in `/etc/X11/xorg.conf.d` eine Konfigurationsdatei angelegt werden. Das Verzeichnis muss dazu zuerst erzeugt werden und der Dateiname muss sich an die Konventionen halten. 
+Das Kalibrieren selbst geht sehr einfach über den Befehl `xinput_calibrator`.
 
-`mkdir /etc/X11/xorg.conf.d`  
-`vim /etc/X11/xorg.conf.d/90-my-evdev.conf`
+Für ein HomeCockpit Minor aus 2010, bei dem auch die X- und Y-Achsen getauscht werden müssen, sieht dies 
+beispielsweise so aus:
 
+    # xinput_calibrator
+    Warning: multiple calibratable devices found, calibrating last one (eGalax Inc. USB TouchController)
+            use --device to select another one.
+    Calibrating EVDEV driver for "eGalax Inc. USB TouchController" id=11
+            current calibration values (from XInput): min_x=144, max_x=3971 and min_y=94, max_y=3965
+    
+    Doing dynamic recalibration:
+            Setting calibration data: 61, 4002, 135, 3962
+            --> Making the calibration permanent <--
+      copy the snippet below into '/etc/X11/xorg.conf.d/99-calibration.conf' (/usr/share/X11/xorg.conf.d/ in some distro's)
     Section "InputClass"
-            Identifier "my evdev tablet catchall"
-            MatchIsTablet "on"
-            MatchDevicePath "/dev/input/event*"
-            Driver "evdev"
-            Option "SwapAxes" "on"
-            Option "Calibration" "144 3971 94 3965"
+            Identifier      "calibration"
+            MatchProduct    "eGalax Inc. USB TouchController"
+            Option  "Calibration"   "61 4002 135 3962"
+            Option  "SwapAxes"      "1"
     EndSection
+
+Nun muss nur durch
+
+    mkdir /etc/X11/xorg.conf.d
+    vim /etc/X11/xorg.conf.d/99-calibration.conf
+
+das Verzeichnis und die Config-Datei angelegt werden, in diese Config-Datei kommt die Ausgabe des 
+`xinput_calibrator` (also der Teil mit `Section ... EndSection`)
 
 <a name="BootSplash"/>
 ## Boot Splash (plymouth)
