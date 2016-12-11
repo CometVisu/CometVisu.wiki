@@ -33,16 +33,29 @@ hinaus gehen:
 * Schlafen legen (Suspend to RAM) und Herunterfahren (Shutdown) über das Netzwerk
 * Sicherheitsupdates im Rahmen von einer Mainstream Versorgung eines großen Betriebssystems
 
+**Hinweis:** Dieses HowTo mag auf den ersten Blick sehr lang erscheinen. Dies täuscht, da 
+die notwendigen Schritte schnell und leicht zu erledigen sind und die Länge der Ausführlichkeit
+der Beschreibung geschuldet ist.  
+Dennoch wird ein gewisses PC KnowHow, optimalerweise bereits Linux KnowHow, vorausgesetzt.
+So sind z.B. die verwendeten IP-Adressen selbständig an die lokalen Gegebenheiten anzupassen,
+ohne dass dies im Text extra erwähnt wird.
+
+So gelten die grundsätzlichen Annahmen:
+* Der Visu PC hat die IP Adresse 192.168.0.50
+* Der Visu PC hat die MAC Adresse aa:bb:cc:dd:ee:ff
+* Der Editor der Wahl ist der `vim` - je nach persönlicher Vorliebe kann aber auch der `nano` 
+  oder jeder andere Editor auch verwendet werden
+
 <a name="Vorbereitung"/>
 # Vorbereitung
 
 Für ein älteres Linux wurden die Schritte bereits unter https://knx-user-forum.de/forum/%C3%B6ffentlicher-bereich/knx-eib-forum/9702-howto-visu-pc-aufsetzen beschrieben. Hier nun für das aktuelle Ubuntu 16.04 LTS:
 
-* Aktuellen Ubuntu Server in der LTS Version herunter laden
-* Auf USB kopieren und davon booten
-* Per F4 den "Ein Minimalsystem installieren" wählen
-* Installieren nach Menü
-* Bei der zu installierenden Software / Paketen nur noch den OpenSSH Server zusätzlich auswählen
+* Aktuellen Ubuntu Server in der LTS Version herunter laden https://www.ubuntu.com/download/server
+* Auf einen USB Speicher kopieren und davon booten
+* Per Taste `F4` den Eintrag "Ein Minimalsystem installieren" wählen
+* Installieren nach Menü, dabei die gewünschten Einstellungen vornehmen (insb. die Netzwerk-Einstellungen)
+* Bei der zu installierenden Software / Paketen nur noch zusätzlich "OpenSSH Server" auswählen
 
 <a name="Einrichtung"/>
 # Einrichtung
@@ -62,6 +75,46 @@ Für ein älteres Linux wurden die Schritte bereits unter https://knx-user-forum
 <a name="KeyExchange"/>
 ## SSH Key Exchange
 
+Um über das Netzwerk auf den Visu PC zugreifen zu können bietet sich ein SSH Key Exchange an. Zum einen 
+ist dies sicherer als ein Passwort-Login (zugegeben: im Heim-Netzwerk ist das nicht sonderlich relevant),
+zum anderen - und für uns wesentlich wichtiger - kann man sich so von außen anmelden und v.a. auch
+Befehle ausführen, ohne extra ein Passwort eingeben zu müssen.
+
+In dieser Anleitung wird der Key Exchange mit dem root User auf dem Visu PC durchgeführt um später
+den PC remote leicht schlafen legen zu können oder um ihn herunterzufahren.
+
+    sudo mkdir /root/.ssh
+
+Nun muss in die Datei `/root/.ssh/authorized_keys` der Inhalt der Datei `/<HOME>/.ssh/id_rsa.pub` 
+von dem System, dass auf den Visu PC zugreifen soll, angehängt werden. (Das `<HOME>` ist
+natürlich durch den Pfad des entsprechenden Home-Verzeichnisses zu ersetzen).
+
+Als einen einfachen Funktionstest kann man nun auf dem System, dass auf den Visu PC zugreifen
+können soll, den Befehl
+
+    ssh root@192.168.0.50 whoami
+
+ausführen. Als Ergebnis sollte nur ein `root` zurück gemeldet werden.
+
+### Fehlermöglichkeit: Es gibt kein id_rsa.pub
+
+Um einen Schlüssel zu erzeugen führt man auf dem System, dass auf den Visu PC zugreifen soll,
+als der User, der zugreifen soll, den Befehl
+
+    ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa
+
+aus.
+
+Bei der Abfrage des Passworts drückt man - in diesem speziellen Fall - sofort
+Return um ein leeres Passwort zu erzeugen.
+
+### Fehlermöglichkeit: Es wird ein Passwort abgefragt
+
+Wenn bei dem einfach Test `ssh root@192.168.0.50 whoami` ein Passwort abgefragt wird,
+so wurde ein Key mit Passwort erzeugt. Dies ist im normalen Umfeld die sicherere Lösung, um jedoch
+entfernt Skript gesteuert Befehle auszuführen ist dies nicht optimal.  
+Hier sollte der Schlüssel ggf. neu erstellt werden.
+
 <a name="Autostart"/>
 ## Autostart des Browsers
 
@@ -69,25 +122,33 @@ Um den Browser zu starten muss nach `/root/start_browser.sh` ein Start-Skript, d
 Start aufnimmt (die letzte Zeile ist durch die Web-Adresse der Visu zu ersetzen):
 
     #!/bin/sh
+    
+    # disable screen saver and simple timeout based display power management
     /usr/bin/xset s off
-    /usr/bin/xhost +localhost
+    /usr/bin/xset -dpms
+    
+    # allow any local user to use the X server
+    /usr/bin/xhost local:
+    
+    # run the browser as the user "vu"
     /usr/bin/sudo -H -u vu -- /usr/bin/chromium-browser \
-      -geometry=1024x768+0+0     \
-      --no-first-run             \
-      -disable-dev-tools         \
-      -disable-hang-monitor      \
-      -disable-java              \
-      -disable-logging           \
-      -disable-metrics           \
-      -disable-metrics-reporting \
-      -disable-plugins           \
-      -disable-popup-blocking    \
-      -disable-prompt-on-repost  \
-      -start-maximized           \
-      --disable-popup-blocking   \
-      --disable-infobars         \
+      --window-position=0,0            \
+      --window-size=1024,768           \
+      --no-first-run                   \
+      -disable-dev-tools               \
+      -disable-hang-monitor            \
+      -disable-java                    \
+      -disable-logging                 \
+      -disable-metrics                 \
+      -disable-metrics-reporting       \
+      -disable-plugins                 \
+      -disable-popup-blocking          \
+      -disable-prompt-on-repost        \
+      -start-maximized                 \
+      --disable-popup-blocking         \
+      --disable-infobars               \
       --disable-session-crashed-bubble \
-      --kiosk                    \
+      --kiosk                          \
       http://192.168.0.30/cometvisu/
 
 Damit dieses Skript vom systemd als graphical.target (anstatt eines Display Managers) gestartet wird,
@@ -242,5 +303,19 @@ auszuführen. Das `aa:bb:cc:dd:ee:ff` ist durch die MAC-Addresse des Netzwerk-In
 <a name="Schlafen"/>
 ## Schlafen legen
 
+Um den Visu PC schlafen zu legen, also ein Suspend to RAM, muss der Befehl `systemctl suspend` ausgeführt werden.
+Dies kann - nach erfolgtem SSH Key Exchange - auch von einem anderen System aus (z.B. dem Server der
+Logik Engine) erfolgen.  
+Beispielsweise in einem Skript zusammengefasst könnte das wie folgt aussehen:
+
+    #/bin/sh
+    ssh 192.168.0.50 "systemctl suspend &" &
+
 <a name="Herunterfahren"/>
 ## Herunterfahren
+
+Analog zu dem Schlafen legen kann mit `systemctl poweroff` der Visu PC ausgeschaltet werden. Das dazu
+gehörige Skript würde dann diesen Inhalt haben:
+
+    #/bin/sh
+    ssh 192.168.0.50 "systemctl poweroff &" &
