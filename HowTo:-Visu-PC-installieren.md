@@ -41,8 +41,9 @@ So sind z.B. die verwendeten IP-Adressen selbständig an die lokalen Gegebenheit
 ohne dass dies im Text extra erwähnt wird.
 
 So gelten die grundsätzlichen Annahmen:
-* Der Visu PC hat die IP Adresse 192.168.0.50
-* Der Visu PC hat die MAC Adresse aa:bb:cc:dd:ee:ff
+* Der Visu PC (Client) hat die IP Adresse 192.168.0.50
+* Der Visu PC (Client) hat die MAC Adresse aa:bb:cc:dd:ee:ff
+* Die Visu selbst ist auf dem Server unter der URL http://192.168.0.30/cometvisu/ zu erreichen
 * Der Editor der Wahl ist der `vim` - je nach persönlicher Vorliebe kann aber auch der `nano` 
   oder jeder andere Editor auch verwendet werden
 
