@@ -5,7 +5,7 @@ These instructions are only relevant for the maintainers of the project as they 
 Make sure that the npm is up to date:
 
 1. Check out the latest code in a clean directory (or `git fetch --all --prune` in the usual clean directory)  
-1. Switch to the branch for the new release, like `git checkout release-0.9.2`  
+1. Switch to the branch for the new release, like `git checkout -b release-0.x.y`  
 1. `npm install`
 
 # Update ChangeLog
