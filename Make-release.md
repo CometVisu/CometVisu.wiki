@@ -35,3 +35,11 @@ Make sure that the npm is up to date:
 1. Finally click on "make release"
 
 # Sync with master
+
+# Communicate
+
+Post release Messages to:
+1. Homepage: http://cometvisu.org/
+1. KNX User Forum: https://knx-user-forum.de/forum/supportforen/cometvisu/35732-neuestes-cometvisu-release
+1. Facebook: https://www.facebook.com/CometVisu/
+1. Google+: https://plus.google.com/+CometvisuOrgProject
