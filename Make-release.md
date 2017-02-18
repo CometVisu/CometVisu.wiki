@@ -10,7 +10,8 @@ Make sure that the npm is up to date:
 
 # Update ChangeLog
 
-1. Fetch the commit messages: `grunt githubChanges`  
+1. Fetch the commit messages: `grunt changelog`  
+1. When asked enter the personal GitHub token (cf. https://help.github.com/articles/creating-an-access-token-for-command-line-use/)  
 1. Open `ChangeLog.tmp` and transfer the relevant data to `ChangeLog`
 1. `git add ChangeLog; git commit; rm ChangeLog.tmp; git push`
 
