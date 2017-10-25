@@ -42,11 +42,33 @@ Wenn das Feature der Device-ID nicht genutzt wird (oder nicht implementiert ist)
 
 == Filter ==
 Um das Volumen der zu übertragenden Daten gering zu halten, gibt es das optionale Konzept der Filter. Hier teilt der Client dem Backend mit, welche Adressen zusammen interessant sind und zu einer Filter-ID zusammengefasst werden sollen.
-Der Aufruf erfolgt durch
+Filter können erstellt, aktualisiert oder gelöscht werden:
+
+Neuen Filter erstellen:
 <pre>
-GET /f?f=FILTER&a=ADDRESS1&a=ADDRESS2&a=...&h=ADDRESSHASH1&h=...&s=SESSION
+POST /f?s=SESSION
+{
+  "a": [ADDRESS1,ADDRESS2,...]
+  "h": [ADDRESSHASH1,ADDRESSHASH2,...]
+}
 </pre>
-die Antwort ist
+
+
+Aktualisieren eines vorhandenen Filters:
+<pre>
+PUT /f?f=FILTER&s=SESSION
+{
+  "a": [ADDRESS1,ADDRESS2,...]
+  "h": [ADDRESSHASH1,ADDRESSHASH2,...]
+}
+</pre>
+
+Löschen eines vorhandenen Filters:
+<pre>
+DELETE /f?f=FILTER&s=SESSION
+</pre>
+
+die Antwort ist immer
 <pre>
 {
   "f":"FILTER"
@@ -58,10 +80,6 @@ dabei gilt:
 :    ADDRESS* = Adresse, bei KNX z.B. "1/2/3" (Optional)
 :    ADDRESSHASH* = Hashwert einer Adresse, normaler String in Backend spezifischer Form (Optional)
 :    SESSION = Session-ID (Optional, s.o.) 
-
-Übergibt der Client keinen Parameter "f", wo wird eine neue Filter-ID erzeugt.
-Übergibt der Client einen Parameter "f", aber keine Adressen, so löscht das Backend diesen Filter aus seiner internen Liste.
-Übergibt der Client einen Parameter "f", und außerdem Adressen, so aktualisiert das Backend den entsprechenden Filter in der internen Liste.
 
 Wenn das Backend keine Filter unterstützt, oder aber einen Filter gelöscht hat (s.o.), so ist die Rückgabe-Filter-ID gleich "0". Ansonsten die neu erzeugte, oder gerade aktualisierte Filter-ID.
 Hinweis: es ist zulässig, wenn das Backend bei einer Filter-Änderung eine neue Filter-ID erzeugt, d.h. der Parameter "f" der Antwort ein anderer als der des Aufrufs ist.
