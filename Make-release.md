@@ -19,7 +19,7 @@ Make sure that the npm is up to date:
 
 **TODO**
 
-1. `grunt bump:patch --dry-run`
+1. `grunt bump:patch --dry-run` or `grunt bump --setversion=0.11.0-rc.0 --dry-run`
 
 # Make release
 
