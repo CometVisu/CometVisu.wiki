@@ -15,11 +15,14 @@ Make sure that the npm is up to date:
 1. Open `ChangeLog.tmp` and transfer the relevant data to `ChangeLog`
 1. `git add ChangeLog; git commit; rm ChangeLog.tmp; git push`
 
+## Hint:
+GitHub Issues since a certain date can be shown e.g. by `is:issue  is:closed updated:>2017-04-09`
+
 # Bump version
 
 **TODO**
 
-1. `grunt bump:patch --dry-run` or `grunt bump --setversion=0.11.0-rc.0 --dry-run`
+1. `grunt bump:patch --dry-run` for x.y.z+1 or `grunt bump:minor --dry-run` for x.y+1.0 or `grunt bump --setversion=0.11.0-rc.0 --dry-run`
 
 # Make release
 
