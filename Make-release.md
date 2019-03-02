@@ -22,7 +22,7 @@ GitHub Issues since a certain date can be shown e.g. by `is:issue  is:closed upd
 
 **TODO**
 
-1. `grunt bump:patch --dry-run` for x.y.z+1 or `grunt bump:minor --dry-run` for x.y+1.0 or `grunt bump --setversion=0.11.0-rc.0 --dry-run`
+1. `grunt bump:patch --dry-run` for x.y.z+1 or `grunt bump:minor --dry-run` for x.y+1.0 or `grunt bump --setversion=0.11.0-RC1 --dry-run`
 
 # Make release
 
