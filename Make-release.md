@@ -27,7 +27,7 @@ GitHub Issues since a certain date can be shown e.g. by `is:issue  is:closed upd
 # Make release
 
 1. `grunt release`  
-1. `git add src/version; git commit; git push`  
+1. `git add source/version; git commit; git push`  
 
 # Publish release
 
