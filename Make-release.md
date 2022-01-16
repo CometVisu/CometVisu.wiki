@@ -4,7 +4,7 @@ These instructions are only relevant for the maintainers of the project as they 
  
 1. Switch to the branch for the new release, like `git checkout -b release-0.x develop` (Bugfix releases like `0.x.y` will only be shown by the Git tag that will be created by the GitHub release mechanism).  
 When working locally it might look like `git checkout -b release-0.x.y upstream/release-0.x` 
-1. Change the version in the release branch in package.json to the release (e.g. remove the `-dev` suffix) to the target format `x.y.z`.
+1. Change the version in the release branch in package.json to the release target format `x.y.z` (e.g. remove the `-dev` suffix).
 1. Push the branch / changes to the upstream repository
 
 # Update ChangeLog
