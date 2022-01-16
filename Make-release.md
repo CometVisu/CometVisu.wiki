@@ -1,42 +1,27 @@
 These instructions are only relevant for the maintainers of the project as they describe the process of creating a release.
 
-# Prequesites
-
-Make sure that the npm is up to date:
-
-1. Check out the latest code in a clean directory (or `git fetch --all --prune` in the usual clean directory)  
-1. Switch to the branch for the new release, like `git checkout -b release-0.x` (Bugfix releases like `0.x.y` will only be shown by the Git tag that will be created by the GitHub release mechanism).  
+# Prerequisite
+ 
+1. Switch to the branch for the new release, like `git checkout -b release-0.x develop` (Bugfix releases like `0.x.y` will only be shown by the Git tag that will be created by the GitHub release mechanism).  
 When working locally it might look like `git checkout -b release-0.x.y upstream/release-0.x` 
-1. `npm install`
+1. Change the version in the release branch in package.json to the release (e.g. remove the `-dev` suffix) to the target format `x.y.z`.
+1. Push the branch / changes to the upstream repository
 
 # Update ChangeLog
 
-1. Fetch the commit messages: `grunt changelog`  
-1. When asked enter the personal GitHub token (cf. https://help.github.com/articles/creating-an-access-token-for-command-line-use/)  
-1. Open `ChangeLog.tmp` and transfer the relevant data to `ChangeLog`
-1. `git add ChangeLog; git commit; rm ChangeLog.tmp; git push`
+1. Make sure that node modules in the github action are up-to-date: `cd .github/actions/github; npm install; cd ../../../`
+1. Run the release tagger locally in dryRun mode to get the changelog: `GITHUB_REPOSITORY=CometVisu/CometVisu GITHUB_TOKEN=<your-github-token> GITHUB_ACTION=test node .github/actions/github/index.js increase-build-tag true rc true`  
+1. Copy the relevant data to `ChangeLog`
+1. `git add ChangeLog; git commit; git push`
 
 ## Hint:
 GitHub Issues since a certain date can be shown e.g. by `is:issue  is:closed updated:>2017-04-09`
 
-# Bump version
+# Make release candidate
 
-**TODO**
+1. Goto https://github.com/CometVisu/CometVisu/actions/workflows/tag_release_candidate.yml, click on "Run workflow" choose the release branch and start the workflow (For creating a real release goto: https://github.com/CometVisu/CometVisu/actions/workflows/tag_release.yml)
 
-1. `grunt bump:patch --dry-run` for x.y.z+1 or `grunt bump:minor --dry-run` for x.y+1.0 or `grunt bump --setversion=0.11.0-RC1 --dry-run`
-
-# Make release
-
-1. `grunt release`  
-1. `git add source/version; git commit; git push`  
-
-# Publish release
-
-1. Go to https://github.com/CometVisu/CometVisu/releases and edit texts
-1. Mark `This is a pre-release` when necessary
-1. Finally click on "make release"
-
-# Sync with master
+The CI will automatically create the release and publish it on github.
 
 # Communicate
 
