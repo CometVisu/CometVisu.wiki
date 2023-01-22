@@ -1,10 +1,13 @@
 These instructions are only relevant for the maintainers of the project as they describe the process of creating a release.
 
 # Prerequisite
- 
-1. Switch to the branch for the new release, like `git checkout -b release-0.x develop` (Bugfix releases like `0.x.y` will only be shown by the Git tag that will be created by the GitHub release mechanism).  
-When working locally it might look like `git checkout -b release-0.x.y upstream/release-0.x` 
-1. Change the version in the release branch in package.json to the release target format `x.y.z` (e.g. remove the `-dev` suffix).
+
+1. Make sure that your local `develop` branch is up to date with the upstream version, like `git co develop && git pull develop`
+1. Switch to the master branch and update it `git co master && git pull master`
+1. Create a legacy branch for the current master version (if it does not exist yet), like `git co -b release-x.y master && git push upstream` (Bugfix releases like `0.x.y` will only be shown by the Git tag that will be created by the GitHub release mechanismm for 
+release-branch names we only use the first two version numbers, e.g. 0.12.4 => release-0.12).
+1. Switch back to the master branch and merge the develop branch into it, like `git checkout master && git merge develop`. Solve eventual merge conflicts.
+1. Change the version in the master branch in package.json to the release target format `x.y.z` (e.g. remove the `-dev` suffix).
 1. Push the branch / changes to the upstream repository
 
 # Update ChangeLog
@@ -19,7 +22,7 @@ GitHub Issues since a certain date can be shown e.g. by `is:issue  is:closed upd
 
 # Make release candidate
 
-1. Goto https://github.com/CometVisu/CometVisu/actions/workflows/tag_release_candidate.yml, click on "Run workflow" choose the release branch and start the workflow (For creating a real release goto: https://github.com/CometVisu/CometVisu/actions/workflows/tag_release.yml)
+1. Goto https://github.com/CometVisu/CometVisu/actions/workflows/tag_release_candidate.yml, click on "Run workflow" choose the master branch and start the workflow (For creating a real release goto: https://github.com/CometVisu/CometVisu/actions/workflows/tag_release.yml)
 
 The CI will automatically create the release and publish it on github.
 
