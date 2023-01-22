@@ -35,3 +35,13 @@ Post release Messages to:
 1. Facebook: https://www.facebook.com/CometVisu/  
 1. Google+: https://plus.google.com/+CometvisuOrgProject
 2. Wikipedia: https://de.wikipedia.org/wiki/CometVisu
+
+# Make legacy releases
+
+For the rare case that a new release in a legacy version is needed, the process is mainly the same except that it is not done in the `master` branch but in a `release-x.y` branch. 
+
+1. Checkout the legacy branch `git checkout release-x.y`
+1. Commit, cherry-pick or merge the bugfixes that should be releases and update the last number in the version in package.json
+1. Push the branch / changes to the upstream repository
+
+Proceed with "Update changelog" settings from above and make sure that you do everything in the `release-x.y` branch instead of `master`.
