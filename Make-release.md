@@ -26,6 +26,9 @@ GitHub Issues since a certain date can be shown e.g. by `is:issue  is:closed upd
 
 The CI will automatically create the release and publish it on github.
 
+## Hint:
+Release Candidate creation is using the same tools / ci code as the creation of the nightly builds. The only difference is the version. So there is no need for a "test release candidate".
+
 # Communicate
 
 Post release Messages to:
