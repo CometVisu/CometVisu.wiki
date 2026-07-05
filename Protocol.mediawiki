@@ -42,6 +42,8 @@ Even when an anonymous session should be used (i.e. a session id will be ignored
 
 If the device id feature will not be used (or isn't implemented) the parameter "d" will not be passed. Should it have been passed, the backend has to ignore it.
 
+The backend might add additional keys to the answer to transmit configuration or version information. So a client must be prepared that this can happen, but can safely ignore those information when it doesn't need them. Their content is not part of this specification.
+
 == Filter ==
 Um das Volumen der zu übertragenden Daten gering zu halten, gibt es das optionale Konzept der Filter. Hier teilt der Client dem Backend mit, welche Adressen zusammen interessant sind und zu einer Filter-ID zusammengefasst werden sollen.
 Filter können erstellt, aktualisiert oder gelöscht werden:
@@ -137,6 +139,8 @@ The HTTP header of the answer has the status:
 : 403: not authorized - an empty page will be returned 
 : 404: at least one address or filter id is unknown - an empty page will be returned
 
+Note: an "unknown address" means that it doesn't exist. For a KNX backend all valid addresses are known, even when the backend hasn't seen them (yet). So a `1/2/3` is always a known address, even when it was never sent on the bus. But a `99999/99999/99999` is considered an unknown address as it is not a valid KNX address.
+
 == Write ==
 Calling the page
 <pre>
@@ -155,6 +159,8 @@ The answer is an empty page with the HTTP status:
 : 401: session id required - no value written
 : 403: not authorized - no value written
 : 404: at least one address is unknown - no value written
+
+Note: an "unknown address" means that it doesn't exist. For a KNX backend all valid addresses are known, even when the backend hasn't seen them (yet). So a `1/2/3` is always a known address, even when it was never sent on the bus. But a `99999/99999/99999` is considered an unknown address as it is not a valid KNX address.
 
 == Miscellaneous ==
 The order of the parameters of the client requests are examples. Backend implementations have to work with any order.
