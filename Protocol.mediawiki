@@ -2,7 +2,7 @@ This page describes the protocol between the CometVisu Client and the backend. I
 
 The German version can be found at [[Protokoll]]. In case of disagreement the English version is binding.
 
-The current protocol version is **0.0.3**. The changes of each version are listed in the [[#Revisions|revision history]].
+The current protocol version is '''0.0.3'''. The changes of each version are listed in the [[Protocol#Revisions|revision history]].
 
 == Basics ==
 The communication is using a HTTP connection, that should be protected by TLS (also known as HTTPS).
@@ -40,7 +40,7 @@ Backend answer:
 : MAJOR.MINOR.OTHER = normal string containing the protocol version. MAJOR and MINOR are integer values, OTHER a string (it might even contain additional full stops). (Required)
 : SESSION = session id, a string that is backend specific. (Required)
 
-The protocol versions of the same major version are downward compatible, i.e. during a major version only optional features will be added. The current version is **0.0.3** (see [[#Revisions|revision history]]).
+The protocol versions of the same major version are downward compatible, i.e. during a major version only optional features will be added. The current version is '''0.0.3''' (see [[#Revisions|revision history]]).
 
 Even when an anonymous session should be used (i.e. no user specific data is needed), a login is required. The parameters "u" and "p" will be omitted then. The returned session id has to be "0" (a string consisting out of the number zero). The anonymous session id is a valid session id for every following request: it MUST always be accepted and the backend MUST handle it like any other session id. A backend MAY reject requests without a session id (see Basics). (changed with 0.0.3)
 
@@ -222,7 +222,7 @@ Backends may add further keys to answers. Clients MUST ignore unknown keys. (new
 == Revisions ==
 The protocol version is reported by `/l` in the "v" field. The changes are:
 
-* **0.0.3** (2026-11-23) - current version:
+* '''0.0.3''' (2026-11-23) - current version:
 ** the session id is required for `/r` and `/w`; the anonymous id "0" stays valid
 ** the index is opaque and may be a string or a number; the read response always carries it
 ** the long-poll, `t=0` and `t<0` behaviour is specified in detail
@@ -230,4 +230,4 @@ The protocol version is reported by `/l` in the "v" field. The changes are:
 ** the KNX encoding of the write value is specified
 ** wildcard and filter support are optional; unresolvable addresses may be ignored and `404` means that none could be resolved
 ** implementations may limit the number and size of parameters and must report that with `400` instead of truncating
-* **0.0.2** - previous revision: optional session id, index as a string, no bus state object, no `400`/`503`
+* '''0.0.2''' - previous revision: optional session id, index as a string, no bus state object, no `400`/`503`
