@@ -1,6 +1,6 @@
 Im folgenden steht die deutsche Version des [[Protocol|CometVisu Protokolls]]. Bei Unstimmigkeiten ist die englische Version bindend.
 
-Die aktuelle Protokollversion ist **0.0.3**. Die Änderungen der einzelnen Versionen stehen in den [[#Revisionen|Revisionen]].
+Die aktuelle Protokollversion ist '''0.0.3'''. Die Änderungen der einzelnen Versionen stehen in den [[Protokoll#Revisionen|Revisionen]].
 
 == Grundlage ==
 Die Kommunikation erfolgt über eine HTTP-Verbindung, die durch TLS gesichert sein sollte (auch bekannt als HTTPS).
@@ -36,7 +36,7 @@ Antwort des Backends:
 :    MAJOR.MINOR.OTHER = normaler String der die Protokoll-Version übergibt. MAJOR und MINOR sind Integer-Werte, OTHER ein beliebiger String (inkl. weiteren Punkten). (Pflicht)
 :    SESSION = die Session-ID, normaler String in Backend spezifischer Form. (Pflicht)
 
-Die Protokoll-Version einer Major-Version ist abwärtskompatibel, d.h. innerhalb einer Major-Version dürfen nur optionale Features hinzugefügt/verändert werden. Die aktuelle Version ist **0.0.3** (siehe [[#Revisionen|Revisionen]]).
+Die Protokoll-Version einer Major-Version ist abwärtskompatibel, d.h. innerhalb einer Major-Version dürfen nur optionale Features hinzugefügt/verändert werden. Die aktuelle Version ist '''0.0.3''' (siehe [[#Revisionen|Revisionen]]).
 
 Auch wenn ein anonymer Zugang genutzt werden soll (d.h. keine benutzerspezifischen Daten benötigt werden), muss vor Nutzung ein Login stattfinden. Die Parameter "u" und "p" werden dann weg gelassen. Als SESSION wird dann "0" zurückgegeben. Die anonyme Session-ID ist für alle folgenden Anfragen eine gültige Session-ID: sie MUSS immer akzeptiert und wie jede andere Session-ID behandelt werden. Ein Backend DARF Anfragen ohne Session-ID ablehnen (siehe Grundlage). (geändert mit 0.0.3)
 
@@ -216,7 +216,7 @@ Backends DÜRFEN weitere Antwort-Schlüssel hinzufügen. Clients MÜSSEN unbekan
 == Revisionen ==
 Die Protokollversion wird von `/l` im Feld "v" gemeldet. Die Änderungen sind:
 
-* **0.0.3** (2026-11-23) - aktuelle Version:
+* '''0.0.3''' (2026-11-23) - aktuelle Version:
 ** Die Session-ID ist für `/r` und `/w` erforderlich; die anonyme ID "0" bleibt gültig.
 ** Der Index ist undurchsichtig und darf ein String oder eine Zahl sein; die Leseantwort enthält ihn immer.
 ** Das Verhalten von Long-Poll, `t=0` und `t<0` ist im Detail festgelegt.
@@ -224,4 +224,4 @@ Die Protokollversion wird von `/l` im Feld "v" gemeldet. Die Änderungen sind:
 ** Die KNX-Kodierung des Schreibwerts ist festgelegt.
 ** Wildcard- und Filter-Unterstützung sind optional; nicht auflösbare Adressen dürfen ignoriert werden, `404` bedeutet, dass keine aufgelöst werden konnte.
 ** Implementierungen dürfen Anzahl und Größe der Parameter begrenzen und müssen das mit `400` melden, statt zu kürzen.
-* **0.0.2** - vorherige Revision: optionale Session-ID, Index nur als String, kein Bus-Zustandsobjekt, kein `400`/`503`
+* '''0.0.2''' - vorherige Revision: optionale Session-ID, Index nur als String, kein Bus-Zustandsobjekt, kein `400`/`503`
