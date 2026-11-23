@@ -1,5 +1,7 @@
 Im folgenden steht die deutsche Version des [[Protocol|CometVisu Protokolls]]. Bei Unstimmigkeiten ist die englische Version bindend.
 
+Die aktuelle Protokollversion ist **0.0.3**. Die Änderungen der einzelnen Versionen stehen in den [[#Revisionen|Revisionen]].
+
 == Grundlage ==
 Die Kommunikation erfolgt über eine HTTP-Verbindung, die durch TLS gesichert sein sollte (auch bekannt als HTTPS).
 
@@ -11,7 +13,7 @@ Weitere Begriffe im Zusammenhang dieses Protokolls:
 * Web-Server oder HTTP-Server
 * Applikation - die dynamischen Web-Seiten und deren Infrastruktur, die der Web-Server bereitstellt und die den Client (d.h. das JavaScript) lädt.
 
-Bei einem Login bekommt der Client eine Session-ID, über die sämtliche Zustände eindeutig identifizierbar sind. Das ist jedoch optional in dem Sinne, dass das Backend den Betrieb ohne Session-ID ("anonym") und sogar ohne jegliche Zustandsinformation erlaubt (eine Identifizierung des Clients und Users - und damit jegliche Sicherheit - ist dann nicht mehr gegeben). Außerdem ist es erlaubt, dass aus Sicherheitsgründen nur eine eingeloggte Verbindung und kein anonymer Zugriff akzeptiert wird.
+Bei einem Login bekommt der Client eine Session-ID, über die sämtliche Zustände eindeutig identifizierbar sind. Der Client MUSS diese ID bei jeder `/r`- und `/w`-Anfrage als Parameter `s` mitschicken. Ein Backend DARF eine Anfrage ohne Session-ID mit `401` beantworten; die anonyme Session-ID "0", die `/l` ohne Benutzerdaten zurückgibt, ist eine gültige Session-ID und MUSS immer akzeptiert werden. (geändert mit 0.0.3)
 
 == Login ==
 Durch Aufruf der Seite
@@ -34,11 +36,24 @@ Antwort des Backends:
 :    MAJOR.MINOR.OTHER = normaler String der die Protokoll-Version übergibt. MAJOR und MINOR sind Integer-Werte, OTHER ein beliebiger String (inkl. weiteren Punkten). (Pflicht)
 :    SESSION = die Session-ID, normaler String in Backend spezifischer Form. (Pflicht)
 
-Die Protokoll-Version einer Major-Version ist abwärtskompatibel, d.h. innerhalb einer Major-Version dürfen nur optionale Features hinzugefügt/verändert werden.
+Die Protokoll-Version einer Major-Version ist abwärtskompatibel, d.h. innerhalb einer Major-Version dürfen nur optionale Features hinzugefügt/verändert werden. Die aktuelle Version ist **0.0.3** (siehe [[#Revisionen|Revisionen]]).
 
-Auch wenn ein anonymer Zugang genutzt werden soll (d.h. auf die Session-ID verzichtet wird, oder im Backend nicht implementiert wurde), muss vor Nutzung ein Login stattfinden. Die Parameter "u" und "p" werden dann weg gelassen. Als SESSION wird dann "0" zurückgegeben. Bei der nachfolgenden Kommunikation ist es immer zulässig eine Session-ID vom Wert "0" zu übergeben, diese ist dann vom Backend so zu behandeln, als ob keine Session übergeben wurde.
+Auch wenn ein anonymer Zugang genutzt werden soll (d.h. keine benutzerspezifischen Daten benötigt werden), muss vor Nutzung ein Login stattfinden. Die Parameter "u" und "p" werden dann weg gelassen. Als SESSION wird dann "0" zurückgegeben. Die anonyme Session-ID ist für alle folgenden Anfragen eine gültige Session-ID: sie MUSS immer akzeptiert und wie jede andere Session-ID behandelt werden. Ein Backend DARF Anfragen ohne Session-ID ablehnen (siehe Grundlage). (geändert mit 0.0.3)
 
 Wenn das Feature der Device-ID nicht genutzt wird (oder nicht implementiert ist), wird der Parameter "d" nicht mit übergeben. Sollte er dennoch übergeben werden, so muss das Backend diesen Parameter ignorieren.
+
+Das Backend darf weitere Schlüssel in die Antwort aufnehmen, um Konfigurations- oder Versionsinformationen zu übertragen. Ein Client muss damit rechnen und kann diese Informationen ignorieren, wenn er sie nicht benötigt; ihr Inhalt ist nicht Teil dieser Spezifikation.
+
+Ein Backend kann zum Beispiel einen Konfigurationsblock zurückgeben, der dem Client mitteilt, unter welchem URL-Präfix seine Ressourcen erreichbar sind: (neu mit 0.0.3)
+<pre>
+{
+  "v": "0.0.3",
+  "s": "SESSION",
+  "c": {
+        "baseURL": "/proxy/visu"
+       }
+}
+</pre>
 
 == Filter ==
 Um das Volumen der zu übertragenden Daten gering zu halten, gibt es das optionale Konzept der Filter. Hier teilt der Client dem Backend mit, welche Adressen zusammen interessant sind und zu einer Filter-ID zusammengefasst werden sollen.
@@ -84,6 +99,8 @@ dabei gilt:
 Wenn das Backend keine Filter unterstützt, oder aber einen Filter gelöscht hat (s.o.), so ist die Rückgabe-Filter-ID gleich "0". Ansonsten die neu erzeugte, oder gerade aktualisierte Filter-ID.
 Hinweis: es ist zulässig, wenn das Backend bei einer Filter-Änderung eine neue Filter-ID erzeugt, d.h. der Parameter "f" der Antwort ein anderer als der des Aufrufs ist.
 
+Ein Backend, das Filter überhaupt nicht implementiert, DARF `/f` stattdessen mit `404` beantworten. Clients MÜSSEN ohne Filter-Unterstützung funktionieren. (neu mit 0.0.3)
+
 == Exkurs Adressen == 
 Adressen können in zwei Arten übertragen werden: normal und (optional) als Hash-Wert.
 Der Hash entspricht einer normalen Adresse, die im Backend in eine (proprietäre) performantere Repräsentation umgewandelt wurde. Somit gibt es Hash-Adressen nur dort, wo Applikation und Backend ineinander integriert sind.
@@ -92,9 +109,13 @@ Die Adressen selbst bestehen aus:
 NAMESPACE:VALUE
 </pre>
 :    NAMESPACE = eine Backend spezifische Repräsentation der Datenquelle, wie z.B. "KNX", "iKO" oder "xPL". (Sollten wir hier Vorgaben machen?). Ein normaler String ohne das Zeichen ":". (Optional, s.u.)
-:    VALUE = Die Adresse selbst, in einem NAMESPACE-spezifischen Format. Bei KNX beispielsweise "1/2/3". Wildcards sind zulässig. (Pflicht)
+:    VALUE = Die Adresse selbst, in einem NAMESPACE-spezifischen Format. Bei KNX beispielsweise "1/2/3". Wildcard-Unterstützung ist optional und Backend-spezifisch. (Pflicht) (geändert mit 0.0.3)
 
 Wenn die Adresse nicht mit einem bekannten NAMESPACE, gefolgt von einem Doppelpunkt, beginnt, dann darf optional ein Standard-Namespace angenommen werden.
+
+Die Antwort wiederholt eine Adresse in derselben Namensraum-Form, die die Anfrage verwendet hat. (neu mit 0.0.3)
+
+Adressen, die ein Backend nicht auflösen kann, DÜRFEN ignoriert werden. Wenn keine der angegebenen Adressen auflösbar ist, antwortet das Backend mit `404`. (neu mit 0.0.3)
 
 == Lesen ("read") ==
 Durch Aufruf der Seite
@@ -103,20 +124,22 @@ GET /r?s=SESSION&f=FILTER1&f=...&a=ADDRESS1&a=...&h=ADDRESSHASH1&h=...&t=TIMEOUT
 </pre>
 werden Daten gelesen. Dabei gilt
 
-:    SESSION = Session-ID (Optional, s.o.)
+:    SESSION = Session-ID (Erforderlich, s.o.) (geändert mit 0.0.3)
 :    FILTER* = Filter-ID (Optional)
 :    ADDRESS* = Adresse (Optional)
 :    ADDRESSHASH* = Hash-Adresse (Optional)
-:    TIMEOUT = Time Out, ein Integer (Optional)
-:    INDEX = Index, ein Backend spezifischer String (Optional)
+:    TIMEOUT = Time Out, eine Ganzzahl (Optional)
+:    INDEX = Index, ein Backend spezifischer Wert (Optional)
 
-Mindestens eines der Parameter "f", "a" oder "h" muss jedoch angegeben werden.
-Wird der Parameter "t" weg gelassen, dann hält das Backend die Verbindung so lange offen, bis den Filtern entsprechende Daten vorliegen (-> COMET). Ein Backendspezifisches Timeout kann die Verbindung auch vorher schließen. D.h. das Backend antwortet so lange nicht, bis entweder eine der Adressen einen (neuen) Wert bekommen haben oder das TimeOut eingetreten ist.
-Wenn der Parameter "t" übergeben wird, dann werden gecachte Daten zurückgegeben, die maximal TIMEOUT Sekunden alt sind. Ist TIMEOUT gleich "0" oder liegen keine Daten im Cache vor, so versucht das Backend die Daten zu lesen.
-Ist TIMEOUT negativ, dann werden die Daten nur aus dem Cache gelesen, ein Lesen des Backends am Bus findet nicht statt.
+Mindestens einer der Parameter "f", "a" oder "h" muss angegeben werden. Ein Backend, das weder Filter noch Adress-Hashes implementiert, verlangt mindestens ein "a".
+Wird der Parameter "t" weg gelassen, hält das Backend die Verbindung so lange offen, bis den Filtern entsprechende Daten vorliegen (-> COMET). Ein Backend-spezifisches Zeitlimit kann die Wartezeit vorher beenden. In diesem Fall antwortet das Backend mit `200`, dem aktuellen INDEX und ggf. leerem "d"; der Client wiederholt die Anfrage. (geändert mit 0.0.3)
+Wenn der Parameter "t" übergeben wird, liefert das Backend zuerst gecachte Daten, die maximal TIMEOUT Sekunden alt sind:
+* TIMEOUT = "0": zusätzlich versucht das Backend, die Daten vom Bus zu lesen. Bei KNX sendet es für jede Adresse ohne zwischengespeicherten Wert eine Gruppen-Leseanforderung und darf kurz auf die Antworten warten. (geändert mit 0.0.3)
+* TIMEOUT > "0": das Backend darf anschließend bis zu TIMEOUT Sekunden auf neuere Werte warten. Ein Backend darf den effektiven Wert begrenzen.
+* TIMEOUT < "0": es werden nur Daten aus dem Cache geliefert, der Bus wird nicht gelesen, und die Antwort erfolgt sofort.
 
-Der Index dient dazu, sicherzustellen, dass keine Daten zwischen zwei Lese-Aufrufen verloren gehen (und zwar ohne, dass das Backend den Status für jeden Client einzeln nachhalten muss). Der Wert des Index wird mit dem vorherigem Lese-Befehl übertragen und 1:1 an den neuen wieder übergeben.
-Wird der Index weg gelassen, dann geht das Backend davon aus, dass der Client bereits auf aktuellem Stand ist.
+Der Index stellt sicher, dass keine Daten zwischen zwei Lese-Aufrufen verloren gehen (ohne dass das Backend den Status für jeden Client einzeln nachhalten muss). Der Wert des INDEX wurde mit der Antwort auf die letzte Lese-Anfrage übertragen und MUSS unverändert zurückgegeben werden, unabhängig von seinem JSON-Typ.
+Wird der Index weg gelassen oder ist er "0", liefert das Backend einen vollständigen Snapshot. (geändert mit 0.0.3)
 
 Die Antwort würde dann lauten:
 <pre>
@@ -125,16 +148,23 @@ Die Antwort würde dann lauten:
        "ADDRESS1": VALUE,
        ...
        },
-  "i": "INDEX"
+  "i": INDEX
 }
 </pre>
-Dabei ist VALUE ein Namespaces spezifisches JSON-Value, typischerweise Roh-Daten als String (Beispiel KNX: Hexadezimal-Wert als String, ohne Leerzeichen: DPT9.001 --> 22,07°C --> "0c6f").
+Dabei ist VALUE ein Namespaces spezifisches JSON-Value, typischerweise Roh-Daten als String (Beispiel KNX: Hexadezimal-Wert als String, ohne Leerzeichen: DPT9.001 --> 22,07°C --> "0c6f"). INDEX ist für den Client undurchsichtig und darf ein String oder eine Zahl sein.
+
+Das Antwort-Objekt darf weitere Schlüssel enthalten (z.B. ein Bus-Zustandsobjekt, siehe unten). Clients MÜSSEN ihnen unbekannte Schlüssel ignorieren. (neu mit 0.0.3)
+
 Der HTTP-Header der Antwort trägt dabei als Status:
 
-:    200: Anfrage erfolgreich
-:    401: Session-ID erforderlich - es wird eine leere Seite zurückgegeben
+:    200: Anfrage erfolgreich - auch wenn die Wartezeit ohne neue Daten endete
+:    400: Fehlerhafte Anfrage (z. B. ist "t" keine Zahl oder eine Adressliste überschreitet ein Implementierungslimit) (neu mit 0.0.3)
+:    401: Session-ID fehlt oder ist unbekannt - es wird eine leere Seite zurückgegeben
 :    403: Keine Berechtigung - es wird eine leere Seite zurückgegeben
-:    404: Eine der Adressen oder Filter-IDs ist unbekannt - es wird eine leere Seite zurückgegeben
+:    404: Keine der angegebenen Adressen oder Filter-IDs konnte aufgelöst werden - es wird eine leere Seite zurückgegeben
+:    503: Das Backend kann den Bus momentan nicht erreichen; der Body darf die letzten bekannten Werte enthalten, der Client sollte die Anfrage wiederholen. (neu mit 0.0.3)
+
+Ein Backend darf Anzahl und Größe der Parameter begrenzen. Das Überschreiten eines Limits MUSS mit `400` gemeldet werden; eine Adressliste DARF NICHT stillschweigend gekürzt werden. (neu mit 0.0.3)
 
 == Schreiben ("write") ==
 Durch Aufruf der Seite
@@ -143,18 +173,55 @@ GET /w?s=SESSION&a=ADDRESS1&a=...&v=VALUE
 </pre>
 werden Daten geschrieben. Dabei gilt
 
-:    SESSION = Session-ID (Optional, s.o.)
+:    SESSION = Session-ID (Erforderlich, s.o.) (geändert mit 0.0.3)
 :    ADDRESS* = Adresse(n) (Pflicht)
-:    VALUE = Namespaces spezifisches JSON-Value, typischerweise Roh-Daten als String
+:    VALUE = Namespaces spezifisches JSON-Value, typischerweise Roh-Daten als String. Die KNX-Kodierung ist unten beschrieben.
 
 Der Wert wird dabei an alle Adressen quasi gleichzeitig geschrieben.
 
+Bei KNX ist der Wert die Gruppenwert-APDU ab den TPCI/APCI-Oktetten, hexadezimal ohne Trennzeichen: (neu mit 0.0.3)
+* "800c6f" - A_GroupValue_Write mit den beiden Datenbytes "0c 6f"
+* "8a" - ein 6-Bit-Wert "0x0a" (der Wert steht im zweiten Oktett)
+* "8042" - die Mehr-Oktett-Form für einen Ein-Byte-Wert über "0x3F"
+
 Die Antwort ist eine leere Seite mit entsprechendem HTTP-Status:
 
-:    200: Schreiben erfolgreich
-:    401: Session-ID erforderlich - es wird kein Wert geschrieben
+:    200: Schreiben erfolgreich - der Wert wurde an den Bus übergeben
+:    400: Fehlerhafte Anfrage, z. B. ist der Wert keine Write-APDU oder ein Parameterlimit wurde überschritten (neu mit 0.0.3)
+:    401: Session-ID fehlt oder ist unbekannt - es wird kein Wert geschrieben
 :    403: Keine Berechtigung - es wird kein Wert geschrieben
-:    404: Eine der Adressen ist unbekannt - es wird kein Wert geschrieben
+:    404: Keine der Adressen konnte aufgelöst werden - es wird kein Wert geschrieben
+:    503: Der Wert konnte nicht an den Bus übergeben werden; der Body darf die Anzahl der fehlgeschlagenen Adressen nennen. (neu mit 0.0.3)
+
+Ein Backend DARF NICHT mit `200` antworten, wenn der Wert nicht an den Bus übergeben wurde. Ein teilweise ausgeführtes Schreiben auf mehrere Adressen MUSS als Fehler gemeldet werden, nicht als Erfolg. (neu mit 0.0.3)
+
+== Bus-Zustand ==
+Wenn das Backend weiß, dass seine Verbindung zum Bus verloren ist, DARF es den Antworten auf `/r` und `/w` ein Zustandsobjekt hinzufügen: (neu mit 0.0.3)
+<pre>
+"bus": {"ok": false, "since": 1763000000, "lastOk": 1762990000}
+</pre>
+Das Objekt fehlt, solange der Bus erreichbar ist. "since" ist die Unix-Zeit des Beginns der aktuellen Störung, "lastOk" die Unix-Zeit der letzten erfolgreichen Verbindung; beides wird weggelassen, wenn es unbekannt ist.
+
+Ein Lesevorgang, der bei nicht erreichbarem Bus nicht erfolgreich sein kann, wird mit `503` beantwortet; der Body enthält weiterhin die letzten bekannten Werte. Ein Schreibvorgang, der nicht an den Bus übergeben werden konnte, wird ebenfalls mit `503` beantwortet.
+
+Clients MÜSSEN das Objekt ignorieren, wenn sie es nicht verwenden.
 
 == Sonstiges ==
-Die Parameter der Client-Anfragen ist oben beispielhaft. Backend-Implementierungen müssen mit allen Reihenfolgen klar kommen.
+Die Parameter der Client-Anfragen sind oben beispielhaft. Backend-Implementierungen müssen mit allen Reihenfolgen klar kommen.
+
+Fehlerantworten DÜRFEN einen leeren Body oder ein JSON-Objekt mit einem "error"-Schlüssel haben; normativ ist der Statuscode. (neu mit 0.0.3)
+
+Backends DÜRFEN weitere Antwort-Schlüssel hinzufügen. Clients MÜSSEN unbekannte Schlüssel ignorieren. (neu mit 0.0.3)
+
+== Revisionen ==
+Die Protokollversion wird von `/l` im Feld "v" gemeldet. Die Änderungen sind:
+
+* **0.0.3** (2026-11-23) - aktuelle Version:
+** Die Session-ID ist für `/r` und `/w` erforderlich; die anonyme ID "0" bleibt gültig.
+** Der Index ist undurchsichtig und darf ein String oder eine Zahl sein; die Leseantwort enthält ihn immer.
+** Das Verhalten von Long-Poll, `t=0` und `t<0` ist im Detail festgelegt.
+** Die Statuscodes `400` und `503` sind definiert; Fehler-Bodys dürfen JSON sein.
+** Die KNX-Kodierung des Schreibwerts ist festgelegt.
+** Wildcard- und Filter-Unterstützung sind optional; nicht auflösbare Adressen dürfen ignoriert werden, `404` bedeutet, dass keine aufgelöst werden konnte.
+** Implementierungen dürfen Anzahl und Größe der Parameter begrenzen und müssen das mit `400` melden, statt zu kürzen.
+* **0.0.2** - vorherige Revision: optionale Session-ID, Index nur als String, kein Bus-Zustandsobjekt, kein `400`/`503`
